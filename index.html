@@ -17,7 +17,7 @@ button,.btn{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;border
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#mia{background:var(--blue);color:#fff;min-height:100dvh;padding:18px 0 110px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#mia{background:var(--blue);color:#fff;min-height:100dvh;padding:18px 0 40px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .cima{display:flex;align-items:center;justify-content:space-between;gap:12px}.cima button{font:inherit}
 #gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(104px,22%),1fr));gap:22px 6px;margin-top:24px}
 .ico{position:relative;display:grid;justify-items:center;align-content:start;gap:7px;padding:0;border:0;background:none;color:#fff;font:14px/1.2 inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer;min-height:92px;border-radius:14px}
@@ -25,11 +25,10 @@ button,.btn{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;border
 .ico.piu .ic{background:#ffffff26;box-shadow:none;font-size:34px;line-height:1}
 .mod .ico:not(.piu){touch-action:none;cursor:grab}.mod .ico:not(.piu)::after{content:"×";position:absolute;top:-9px;left:calc(50% + 18px);width:28px;height:28px;border-radius:50%;background:#fff;color:#141b30;font:700 20px/28px sans-serif}
 .ico.via{opacity:.25}#fant{position:fixed;z-index:20;pointer-events:none;transform:translate(-50%,-60%) scale(1.12)}
-#nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:flex;gap:4px;padding:5px;border-radius:99px;background:var(--bg);box-shadow:0 3px 16px #0005}#nav button{font:inherit;font-weight:600;border-radius:99px;padding:9px 18px;background:none;white-space:nowrap}#nav [aria-pressed=true]{background:var(--act);color:var(--onact)}
-#home{padding-bottom:20px}footer{padding-bottom:96px!important}
+[data-pag]{cursor:pointer}
 .sce{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px}.sce .ic{width:48px;height:48px;border-radius:12px}.sce b{flex:1}.sce i{font-style:normal;flex:none;min-width:92px;text-align:center;padding:7px 12px;border-radius:99px;background:var(--soft)}.sce[aria-pressed=true] i{background:var(--act);color:var(--onact)}
 </style>
-<div id="mia" hidden><div class="w"><div class="cima"><div role="img" aria-label="frApp"><svg viewBox="-128 -90 256 176" aria-hidden="true" style="display:block;height:56px"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26" stroke="#fff" stroke-width="14"/><path d="M-36 76L0 -80L36 76M-23 30H23" stroke="#ffc83d" stroke-width="19"/></g></svg></div><span id="ma2" style="margin-left:auto"></span><button id="mod" class="btn" style="background:#ffffff26;color:#fff">Modifica</button></div><div id="gr"></div><p id="vuota" style="margin-top:20px;max-width:34ch;color:#dbe5ff"></p></div></div>
+<div id="mia" hidden><div class="w"><div class="cima"><div role="button" tabindex="0" data-pag="vetrina" title="Vai alla vetrina" aria-label="frApp, vai alla vetrina"><svg viewBox="-128 -90 256 176" aria-hidden="true" style="display:block;height:56px"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26" stroke="#fff" stroke-width="14"/><path d="M-36 76L0 -80L36 76M-23 30H23" stroke="#ffc83d" stroke-width="19"/></g></svg></div><span id="ma2" style="margin-left:auto"></span><button id="mod" class="btn" style="background:#ffffff26;color:#fff">Modifica</button></div><div id="gr"></div><p id="vuota" style="margin-top:20px;max-width:34ch;color:#dbe5ff"></p></div></div>
 <div id="home">
 <style>
 .hero{background:var(--blue);color:#fff;overflow:hidden}.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:center;min-height:360px}
@@ -40,7 +39,7 @@ button,.btn{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;border
 .fan a:nth-child(1){left:2%;top:96px}.fan a:nth-child(2){left:66%;top:96px}.fan a:nth-child(3){left:34%;top:36px}
 @media(max-width:720px){.hero .w{grid-template-columns:minmax(0,1fr);gap:0;padding-top:28px}.fan{height:236px;max-width:420px;width:100%;margin:auto}.fan a:nth-child(3){top:22px}.fan a:nth-child(1),.fan a:nth-child(2){top:62px}}
 </style>
-<header class="hero"><div class="w"><div><h1 class="logo" aria-label="frApp"><svg viewBox="-128 -90 256 176" aria-hidden="true" style="display:block;height:clamp(112px,14vw,145px)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26" stroke="#fff" stroke-width="14"/><path d="M-36 76L0 -80L36 76M-23 30H23" stroke="#ffc83d" stroke-width="19"/></g></svg></h1><p>Le <b id="tot"></b> app di Fra Paolo per pregare, animare l’oratorio, tenere i conti e costruire cose.</p><p id="metti" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn" id="mi" href="#installa" style="background:var(--gold);color:#141b30">Installa FrApp</a><span id="ma" style="display:contents"></span><span id="mc" style="display:contents"></span></p></div>
+<header class="hero"><div class="w"><div><h1 class="logo" data-pag="mia" title="Vai alle mie icone" aria-label="frApp"><svg viewBox="-128 -90 256 176" aria-hidden="true" style="display:block;height:clamp(112px,14vw,145px)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26" stroke="#fff" stroke-width="14"/><path d="M-36 76L0 -80L36 76M-23 30H23" stroke="#ffc83d" stroke-width="19"/></g></svg></h1><p>Le <b id="tot"></b> app di Fra Paolo per pregare, animare l’oratorio, tenere i conti e costruire cose.</p><p id="metti" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn" id="mi" href="#installa" style="background:var(--gold);color:#141b30">Installa FrApp</a><span id="ma" style="display:contents"></span><span id="mc" style="display:contents"></span></p></div>
 <div class="fan"><a href="#preghi" aria-label="Preghi"><img src="img/preghi-1.webp" alt=""></a><a href="#watchp" aria-label="WatchP"><img src="img/watchp-1.webp" alt=""></a><a href="#biblessia" aria-label="Biblessia"><img src="img/biblessia-2.webp" alt=""></a></div></div></header>
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
@@ -73,8 +72,7 @@ footer{text-align:center;padding:22px;border-top:1px solid var(--line);color:var
 </style>
 <main id="det" class="w" hidden></main>
 <dialog id="dlg" aria-label="Screenshot"><button id="x">Chiudi</button><div id="big"></div></dialog>
-<nav id="nav" aria-label="Pagine"><button data-pag="mia">Le mie</button><button data-pag="vetrina">Vetrina</button></nav>
-<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 21</span></footer>
+<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 22</span></footer>
 <script>
 {
 const CAT=['Preghiera e lettura','Oratorio','Casa e conti','Costruire e misurare','Telefono e PC'];
@@ -193,9 +191,8 @@ function disegna(){
 }
 function vai(p){pag=p;mod=false;try{localStorage.frappPag=p}catch{}disegna();mostra();scrollTo(0,0)}
 function mostra(){
-  $('mia').hidden=!!cur||pag!=='mia';$('home').hidden=!!cur||pag==='mia';$('det').hidden=!cur;$('nav').hidden=!!cur;$('nav').style.display=cur?'none':'';
+  $('mia').hidden=!!cur||pag!=='mia';$('home').hidden=!!cur||pag==='mia';$('det').hidden=!cur;
   document.querySelector('footer').hidden=!cur&&pag==='mia';
-  for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-pressed',b.dataset.pag===pag);
 }
 function icone(){
   const nuove=APPS.filter(a=>qui[a.id]&&!mia.includes(a.id));
@@ -203,6 +200,7 @@ function icone(){
   $('back').onclick=home;
   if($('tutte'))$('tutte').onclick=()=>{mia.push(...nuove.map(a=>a.id));salva();icone();disegna()};
 }
+addEventListener('keydown',e=>{if(cur||mod||$('dlg').open||e.target.matches('input,textarea'))return;if(e.key==='ArrowLeft'&&pag!=='mia')vai('mia');else if(e.key==='ArrowRight'&&pag==='mia')vai('vetrina')});
 document.addEventListener('click',e=>{
   const p=e.target.closest('[data-pag]');if(p)return vai(p.dataset.pag);
   if(e.target.id==='mod'){mod=!mod;return disegna()}
