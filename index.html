@@ -49,9 +49,11 @@ button,.btn{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;border
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:4px 28px;margin-top:10px}
 .riga{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}[data-avvia]{font:inherit}.due{flex:none;display:grid;gap:6px;text-align:center}.vai{flex:none;padding:8px 14px}.app{flex:1;display:flex;gap:14px;align-items:center;padding:12px 0;text-decoration:none;color:inherit}.app b{display:block;font-size:18px;line-height:1.25}.app span span{color:var(--dim);font-size:15px;line-height:1.35;display:block;margin-top:2px}
 .app small{display:block;font-size:14px;font-weight:600;margin-top:3px}.app i{font-style:normal;color:light-dark(#9a4a00,#ffc83d)}
+.ord{display:flex;align-items:center;gap:10px;margin-top:10px}.ord select{font:inherit;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.corta{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.corta .ic{width:44px;height:44px;border-radius:11px}.corta b{flex:1;font-size:18px}.corta span:last-child{color:var(--dim);font-size:15px;white-space:nowrap}.corta .ic:last-child{white-space:normal}
 .none{padding:40px 0;color:var(--dim)}
 </style>
-<div class="bar"><div class="w"><input id="q" type="search" placeholder="Cerca un’app" aria-label="Cerca un’app"><div class="tabs" id="tabs"></div></div></div>
+<div class="bar"><div class="w"><input id="q" type="search" placeholder="Cerca un’app" aria-label="Cerca un’app"><div class="tabs" id="tabs"></div><label class="ord">Ordina per <select id="ord"><option value="cat">categoria</option><option value="nome">nome</option><option value="data">data</option><option value="peso">grandezza</option></select></label></div></div>
 <main class="w" id="list"></main>
 </div>
 <style>
@@ -72,7 +74,7 @@ footer{text-align:center;padding:22px;border-top:1px solid var(--line);color:var
 </style>
 <main id="det" class="w" hidden></main>
 <dialog id="dlg" aria-label="Screenshot"><button id="x">Chiudi</button><div id="big"></div></dialog>
-<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 24</span></footer>
+<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 25</span></footer>
 <script>
 {
 const CAT=['Preghiera e lettura','Oratorio','Casa e conti','Costruire e misurare','Telefono e PC'];
@@ -180,11 +182,17 @@ $('tot').textContent=APPS.length;
 const ver=a=>a.mk?'Mk '+a.mk:'Mk non indicato';
 const dove=a=>chat[a.id]?'https://claude.ai/'+chat[a.id]:'',prog=a=>/^project/.test(chat[a.id]||'');
 const row=a=>`<div class="riga"><a class="app" href="#${a.id}">${icon(a)}<span><b>${a.n}</b><span>${a.s}</span><small>${ver(a)}${a.k?' · <i>Su autorizzazione</i>':''}</small></span></a><span class="due">${qui[a.id]?`<button class="btn go vai" data-avvia="${a.id}" aria-label="Apri ${a.n}">Apri</button>`:''}${dove(a)?`<a class="btn vai" ${apre(dove(a))} aria-label="Riprendi la chat di ${a.n}">Chat</a>`:''}</span></div>`;
+// Ultima modifica e grandezza del file principale in byte (0 = non nota), raccolte il 30/12/2026
+const INFO={biblessia:['2026-12-29',2188604],preghi:['2026-12-16',486281],opere:['2026-12-18',92060],pellegrina:['2026-11-11',105133],anima:['2026-11-23',90830],giochi:['2026-11-11',96849],caccia:['2026-10-20',572447],ruota:['2026-11-19',978578],tombola:['2026-12-30',1279285],acutis:['2026-09-30',28451],rendi:['2026-12-13',384461],contasoldi:['2026-12-15',68254],frauto:['2026-12-15',92278],compra:['2026-11-08',43816],vinted:['2026-12-01',56270],pasti:['2026-10-04',39658],laserbrio:['2026-11-01',82866],misura:['2026-11-12',381335],giardino:['2026-11-15',218315],volte:['2026-10-13',61759],watchp:['2026-12-29',0],whisky:['2026-11-10',160643],tessere:['2026-12-06',7150],ytm:['2026-11-11',5317960],impagina:['2026-10-23',26797280],webapp2app:['2026-11-11',0],nfccasa:['2026-12-02',0],ndo6:['2026-12-07',0],percorso:['2026-11-05',0],allarme:['2026-10-17',0],leggichat:['2026-11-18',0],mx06:['2026-11-01',0]};
+const quando=a=>{const d=INFO[a.id]?.[0];return d?d.split('-').reverse().join('/'):'data non nota'},pesa=a=>{const b=INFO[a.id]?.[1];return!b?'grandezza non nota':b<1e6?Math.max(1,Math.round(b/1e3))+' KB':(b/1e6).toFixed(1).replace('.',',')+' MB'};
+const ORD={cat:null,nome:(a,b)=>a.n.localeCompare(b.n,'it'),data:(a,b)=>(INFO[b.id]?.[0]||'').localeCompare(INFO[a.id]?.[0]||'')||a.n.localeCompare(b.n,'it'),peso:(a,b)=>(INFO[b.id]?.[1]||0)-(INFO[a.id]?.[1]||0)||a.n.localeCompare(b.n,'it')};
+let ord='cat';try{if(ORD[localStorage.frappOrd])ord=localStorage.frappOrd}catch{}
+const corta=a=>`<a class="corta" href="#${a.id}">${icon(a)}<b>${a.n}</b>${ord==='nome'?'':`<span>${ord==='data'?quando(a):pesa(a)}</span>`}</a>`;
 function list(){
   const q=low($('q').value.trim());
   $('tabs').innerHTML=['Tutte',...CAT].map((c,i)=>`<button data-c="${i-1}" aria-pressed="${i-1===cat}">${c}</button>`).join('');
   const L=APPS.filter(a=>(cat<0||a.c===cat)&&(!q||low([a.n,a.s,a.d,...a.f].join(' ')).includes(q)));
-  $('list').innerHTML=L.length?CAT.map((c,i)=>{const l=L.filter(a=>a.c===i);return l.length?`<section><h2>${c}</h2><div class="grid">${l.map(row).join('')}</div></section>`:''}).join(''):'<p class="none">Nessuna app trovata. Prova con un’altra parola.</p>';
+  $('list').innerHTML=L.length&&ORD[ord]?`<div class="grid">${L.sort(ORD[ord]).map(corta).join('')}</div>`:L.length?CAT.map((c,i)=>{const l=L.filter(a=>a.c===i);return l.length?`<section><h2>${c}</h2><div class="grid">${l.map(row).join('')}</div></section>`:''}).join(''):'<p class="none">Nessuna app trovata. Prova con un’altra parola.</p>';
   disegna();
 }
 // Pagina «Le mie»: icone scelte e ordinate come sul telefono, ricordate su questo dispositivo
@@ -212,7 +220,7 @@ function icone(){
   $('back').onclick=home;
   if($('tutte'))$('tutte').onclick=()=>{mia.push(...nuove.map(a=>a.id));salva();icone();disegna()};
 }
-addEventListener('keydown',e=>{if(cur||mod||$('dlg').open||e.target.matches('input,textarea'))return;if(e.key==='ArrowLeft'&&pag!=='mia')vai('mia');else if(e.key==='ArrowRight'&&pag==='mia')vai('vetrina')});
+addEventListener('keydown',e=>{if(cur||mod||$('dlg').open||e.target.matches('input,textarea,select'))return;if(e.key==='ArrowLeft'&&pag!=='mia')vai('mia');else if(e.key==='ArrowRight'&&pag==='mia')vai('vetrina')});
 document.addEventListener('click',e=>{
   const p=e.target.closest('[data-pag]');if(p)return vai(p.dataset.pag);
   if(e.target.id==='mod'){mod=!mod;return disegna()}
@@ -357,11 +365,11 @@ addEventListener('click',e=>{
   const c=e.target.closest('[data-c]');if(c)setCat(+c.dataset.c);
   const s=e.target.closest('[data-s]');if(s&&cur){$('big').innerHTML=shots(cur).map(n=>`<div><img src="img/${n}.webp" alt=""></div>`).join('');$('dlg').showModal();$('big').scrollLeft=$('big').clientWidth*s.dataset.s}
 });
-$('q').oninput=list;$('x').onclick=()=>$('dlg').close();
+$('q').oninput=list;$('ord').value=ord;$('ord').onchange=e=>{ord=e.target.value;try{localStorage.frappOrd=ord}catch{}list()};$('x').onclick=()=>$('dlg').close();
 addEventListener('keydown',e=>{if($('dlg').open&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();$('big').scrollBy({left:(e.key==='ArrowRight'?1:-1)*$('big').clientWidth})}});
 // swipe: nell'elenco cambia categoria, nella scheda passa all'app accanto
 let t=null;
-addEventListener('touchstart',e=>{t=e.touches.length===1&&!$('dlg').open&&!e.target.closest('.tabs,.shots,input')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+addEventListener('touchstart',e=>{t=e.touches.length===1&&!$('dlg').open&&!e.target.closest('.tabs,.shots,input,select')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 addEventListener('touchend',e=>{if(!t)return;const p=e.changedTouches[0],dx=p.clientX-t[0],dy=p.clientY-t[1];t=null;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;const k=dx<0?1:-1;
   if(cur===SELF||cur===ICONE||mod)return;
   if(!cur&&pag==='mia'){if(k===1)vai('vetrina');return}
