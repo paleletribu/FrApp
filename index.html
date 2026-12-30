@@ -26,7 +26,7 @@ button,.btn{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;border
 .fan a:nth-child(1){left:2%;top:96px}.fan a:nth-child(2){left:66%;top:96px}.fan a:nth-child(3){left:34%;top:36px}
 @media(max-width:720px){.hero .w{grid-template-columns:minmax(0,1fr);gap:0;padding-top:28px}.fan{height:236px;max-width:420px;width:100%;margin:auto}.fan a:nth-child(3){top:22px}.fan a:nth-child(1),.fan a:nth-child(2){top:62px}}
 </style>
-<header class="hero"><div class="w"><div><h1 class="logo" aria-label="frApp"><svg viewBox="-128 -90 256 176" aria-hidden="true" style="display:block;height:clamp(112px,14vw,145px)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26" stroke="#fff" stroke-width="14"/><path d="M-36 76L0 -80L36 76M-23 30H23" stroke="#ffc83d" stroke-width="19"/></g></svg></h1><p>Le <b id="tot"></b> app di Fra Paolo per pregare, animare l’oratorio, tenere i conti e costruire cose.</p><p id="metti" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn" id="mi" href="#installa" style="background:var(--gold);color:#141b30">Installa FrApp</a><span id="mc" style="display:contents"></span></p></div>
+<header class="hero"><div class="w"><div><h1 class="logo" aria-label="frApp"><svg viewBox="-128 -90 256 176" aria-hidden="true" style="display:block;height:clamp(112px,14vw,145px)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26" stroke="#fff" stroke-width="14"/><path d="M-36 76L0 -80L36 76M-23 30H23" stroke="#ffc83d" stroke-width="19"/></g></svg></h1><p>Le <b id="tot"></b> app di Fra Paolo per pregare, animare l’oratorio, tenere i conti e costruire cose.</p><p id="metti" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn" id="mi" href="#installa" style="background:var(--gold);color:#141b30">Installa FrApp</a><span id="ma" style="display:contents"></span><span id="mc" style="display:contents"></span></p></div>
 <div class="fan"><a href="#preghi" aria-label="Preghi"><img src="img/preghi-1.webp" alt=""></a><a href="#watchp" aria-label="WatchP"><img src="img/watchp-1.webp" alt=""></a><a href="#biblessia" aria-label="Biblessia"><img src="img/biblessia-2.webp" alt=""></a></div></div></header>
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
@@ -59,7 +59,7 @@ footer{text-align:center;padding:22px;border-top:1px solid var(--line);color:var
 </style>
 <main id="det" class="w" hidden></main>
 <dialog id="dlg" aria-label="Screenshot"><button id="x">Chiudi</button><div id="big"></div></dialog>
-<footer><div id="pie"></div>CxAdGeM_Fp · Mk 19</footer>
+<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 20</span></footer>
 <script>
 {
 const CAT=['Preghiera e lettura','Oratorio','Casa e conti','Costruire e misurare','Telefono e PC'];
@@ -125,8 +125,24 @@ function scegli(a){
 document.addEventListener('click',e=>{if(e.target.id==='scegli'&&cur)scegli(cur)});
 addEventListener('focus',cercaApp);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cercaApp()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-avvia]');if(b&&qui[b.dataset.avvia])TEL?TEL.avvia(qui[b.dataset.avvia]):window.frappAvvia(qui[b.dataset.avvia])});
+// Aggiornamento da GitHub: programmi veri (scaricano i file) e sito pubblico (ricarica)
+const FILE='https://raw.githubusercontent.com/paleletribu/FrApp/main/file.txt',peso=m=>{const x=/^⎊(\d+)\.(\d+)$/.exec(m||'');return x?x[1]*85+ +x[2]:+m||0};
+const MIO=()=>/Mk (⎊?[\d.]+)/.exec($('mk').textContent)[1];let nuova='';
+async function controlla(dillo){
+  if(!NATIVO&&!ONLINE)return;
+  const E=t=>{$('aggmsg').textContent=t};if(dillo)E('Controllo…');
+  try{const r=await fetch(FILE+'?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const m=/^mk (\S+)/.exec(await r.text())[1];
+    nuova=peso(m)>peso(MIO())?m:'';testa();if(dillo)E(nuova?`C’è la Mk ${m}.`:`È già aggiornata: Mk ${MIO()}.`)
+  }catch{if(dillo)E('Non riesco a controllare: serve internet.')}
+}
+window.frappEsito=r=>{if(r==='ok')location.reload();else{$('aggmsg').textContent='Aggiornamento non riuscito: riprova tra qualche minuto.';$('aggmsg').scrollIntoView({block:'center'})}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-agg]');if(!b)return;
+  if(!nuova)return controlla(true);
+  $('aggmsg').textContent='Scarico le novità…';b.disabled=true;
+  if(!NATIVO)return location.reload();
+  if(TEL&&TEL.aggiorna)TEL.aggiorna();else if(window.frappAggiorna)window.frappAggiorna();else window.frappEsito('no')});
 function testa(){
-  $('mi').style.display=gia?'none':'';
+  $('mi').style.display=gia?'none':'';$('ma').innerHTML=nuova?`<button class="btn" data-agg style="font:inherit;background:var(--gold);color:#141b30">Aggiorna a Mk ${nuova}</button>`:'';
   const u=dove(SELF);$('mc').innerHTML=u?`<a class="btn" ${apre(u)} style="background:#fff;color:#141b30">Parla di FrApp</a>`:ONLINE&&ENTRA?`<a class="btn" href="${ENTRA}" style="background:#fff;color:#141b30">Entra con Google</a>`:'';
   $('pie').innerHTML=(ONLINE&&u?'<p style="margin-bottom:14px"><button id="esci">Esci</button></p>':'')+(gia&&!NATIVO?'<p style="margin-bottom:14px"><a href="#installa" style="color:inherit">Installa FrApp su un altro dispositivo</a></p>':'');
 }
@@ -242,7 +258,7 @@ try{if(localStorage.frappInstallata)gia=true}catch{}
 if(NATIVO||matchMedia('(display-mode:standalone),(display-mode:window-controls-overlay),(display-mode:minimal-ui)').matches)gia=true;
 if(ONLINE){chat=chatSalvate();const l=(r,h)=>document.head.append(Object.assign(document.createElement('link'),{rel:r,href:h}));l('manifest','manifest.webmanifest');l('icon','ico/frapp.svg');l('apple-touch-icon','icona-192.png')}
 testa();
-list();route();cercaApp();
+list();route();cercaApp();$('agg').hidden=!NATIVO&&!ONLINE;controlla();
 // Versioni: prima versioni.json (aggiornato ogni sera), poi, sul sito, il numero vero di ogni app su GitHub.
 const mark=n=>n<=85?''+n:'⎊'+Math.floor((n-1)/85)+'.'+((n-1)%85+1);
 const metti=(id,v)=>{const a=APPS.find(x=>x.id===id);if(!a||!v||a.mk===v)return;a.mk=v;if(cur===a){const e=$('ver');if(e)e.textContent=ver(a)}else if(!cur)list()};
