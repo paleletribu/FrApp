@@ -59,7 +59,7 @@ footer{text-align:center;padding:22px;border-top:1px solid var(--line);color:var
 </style>
 <main id="det" class="w" hidden></main>
 <dialog id="dlg" aria-label="Screenshot"><button id="x">Chiudi</button><div id="big"></div></dialog>
-<footer><div id="pie"></div>CxAdGeM_Fp · Mk 18</footer>
+<footer><div id="pie"></div>CxAdGeM_Fp · Mk 19</footer>
 <script>
 {
 const CAT=['Preghiera e lettura','Oratorio','Casa e conti','Costruire e misurare','Telefono e PC'];
@@ -105,17 +105,24 @@ let chat={},cat=-1,y=0,cur=null,gia=false;
 const apre=u=>`href="${u}" target="_blank" rel="noopener"`;
 // App installate: solo nei programmi veri (exe e APK), che offrono window.frappElenco/frappAvvia o l'oggetto FrAppTel
 const TEL=window.FrAppTel,NATIVO=!!(TEL||window.frappElenco);
-const ALT={biblessia:['Libressia'],opere:['Opere'],pellegrina:['Pellegrina'],giochi:['Giocatorio'],acutis:['Carlo Acutis — Autostrada per il Cielo'],rendi:['Rendiconto spese'],contasoldi:['Conta soldi'],misura:['Misura e disegna sulla foto'],watchp:['MyWatch'],tessere:['Lettore tessere albergo'],ndo6:['Dove Siamo'],leggichat:['LeggiChat'],allarme:['CentroAllarme'],nfccasa:['NFC domotica'],giardino:['Giardino 3D – tensostruttura'],whisky:['Whisky Italy'],ytm:TEL?[]:['YouTube Music']};
+const ALT={biblessia:['Libressia','Lettore EPUB','Lettore ebook'],preghi:['Libro preghiere','Libro delle Preghiere','Preghiere'],caccia:['Caccia tesoro'],vinted:['Vinted foto'],volte:['Volta a stella','Volta stellare'],mx06:['MX06'],pasti:['Pasti'],compra:['Compra'],percorso:['Percorso'],impagina:['Impagina'],anima:['anima Oratori'],opere:['Opere'],pellegrina:['Pellegrina'],giochi:['Giocatorio'],acutis:['Carlo Acutis — Autostrada per il Cielo'],rendi:['Rendiconto spese'],contasoldi:['Conta soldi'],misura:['Misura e disegna sulla foto'],watchp:['MyWatch'],tessere:['Lettore tessere albergo','Tessere albergo'],ndo6:['Dove Siamo'],leggichat:['LeggiChat'],allarme:['CentroAllarme'],nfccasa:['NFC domotica'],giardino:['Giardino 3D – tensostruttura'],whisky:['Whisky Italy'],ytm:TEL?[]:['YouTube Music']};
 const liscio=t=>t.replace(/\s+[–-]\s+Claude artifact$/i,'').normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase();
-let qui={},firma='';
+let qui={},firma='',nomi=[],mie={};try{mie=JSON.parse(localStorage.frappMie||'{}')}catch{}
 async function cercaApp(){
   if(!NATIVO)return;
   try{
-    const e=JSON.parse(TEL?TEL.elenco():await window.frappElenco()),m={};for(const n of e)m[liscio(n)]??=n;
-    const q={};for(const a of APPS)for(const n of[a.n,...(ALT[a.id]||[])])if(m[liscio(n)]){q[a.id]=m[liscio(n)];break}
+    const e=JSON.parse(TEL?TEL.elenco():await window.frappElenco()),m={};for(const n of e)m[liscio(n)]??=n;nomi=e.sort((a,b)=>a.localeCompare(b));
+    const q={};for(const a of APPS)if(mie[a.id]!==undefined&&(!mie[a.id]||e.includes(mie[a.id]))){if(mie[a.id])q[a.id]=mie[a.id]}else for(const n of[a.n,...(ALT[a.id]||[])])if(m[liscio(n)]){q[a.id]=m[liscio(n)];break}
     const f=JSON.stringify(q);if(f===firma)return;firma=f;qui=q;list();if(cur&&cur!==SELF)detail(cur);
   }catch{}
 }
+// Scelta a mano dell'app installata, ricordata su questo dispositivo
+function scegli(a){
+  const E=$('scelta');E.innerHTML=`<div class="nota"><label for="sq">Che nome ha ${a.n} ${TEL?'sul telefono':'sul computer'}?</label><input id="sq" type="search" placeholder="Cerca tra le app installate"><div id="sl" style="display:grid;gap:8px;margin-top:12px;max-height:50vh;overflow:auto"></div></div>`;
+  const metti=()=>{const f=liscio($('sq').value);$('sl').replaceChildren(...[...(mie[a.id]!==undefined?['']:[]),...nomi.filter(n=>liscio(n).includes(f))].map(n=>{const b=document.createElement('button');b.style.cssText='font:inherit;text-align:left';b.textContent=n||'Torna alla ricerca automatica';b.onclick=()=>{if(n)mie[a.id]=n;else delete mie[a.id];try{localStorage.frappMie=JSON.stringify(mie)}catch{}firma='';cercaApp()};return b}))};
+  $('sq').oninput=metti;metti();E.scrollIntoView({block:'nearest'});
+}
+document.addEventListener('click',e=>{if(e.target.id==='scegli'&&cur)scegli(cur)});
 addEventListener('focus',cercaApp);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cercaApp()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-avvia]');if(b&&qui[b.dataset.avvia])TEL?TEL.avvia(qui[b.dataset.avvia]):window.frappAvvia(qui[b.dataset.avvia])});
 function testa(){
@@ -187,8 +194,8 @@ function detail(a){
   if(a===SELF){$('det').innerHTML=`<p style="margin-top:14px"><button id="back">← Tutte le app</button></p><img src="ico/frapp.svg" alt="Icona di FrApp" width="112" height="112" style="display:block;margin-top:18px"><h1 style="margin-top:18px">Installa FrApp</h1><p style="margin-top:8px">Avrai l’icona sul telefono o sul computer, come un’app vera.</p><section class="ins" id="ins" style="border:0;padding-bottom:0"></section>${gia?'':'<div class="acts"><button class="btn" id="fatto">L’ho già installata</button></div>'}`;if($('fatto'))$('fatto').onclick=()=>{gia=true;try{localStorage.frappInstallata='1'}catch{}testa();home()};$('back').onclick=home;installa(a);return}
   const S=shots(a);
   $('det').innerHTML=`<p style="margin-top:14px"><button id="back">← Tutte le app</button></p><div class="top">${icon(a)}<div><h1>${a.n}</h1><p>${CAT[a.c]}</p><p><b>Versione: <span id="ver">${ver(a)}</span></b></p></div></div>
-  ${qui[a.id]?`<div class="acts"><button class="btn go" data-avvia="${a.id}">Apri l’app installata</button></div>`:''}${dove(a)?`<div class="acts"><a class="btn ${qui[a.id]?'':'go'}" ${apre(dove(a))}>${prog(a)?'Apri il progetto':'Riprendi la chat'}</a></div>`:ONLINE?'':'<p class="nota">Non ho trovato la chat di questa app.</p>'}
-  ${a.k&&ONLINE&&!chat.installa?`<div class="nota" id="ask"><h2>Serve l’autorizzazione</h2><p>Questa app contiene ${a.k}. Per scaricarla o usarla chiedi prima a Fra Paolo.</p>${RICHIESTE?modulo:`<p id="msg" class="msg">${msg(a)}</p><div class="acts"><button class="btn go" id="copy">Copia il messaggio</button></div>`}</div>`:a.b&&!chiusa(a)?`<div class="acts">${a.b.map((b,i)=>`<a class="btn ${i||dove(a)?'':'go'}" href="${b[1]}" target="_blank" rel="noopener">${qui[a.id]&&b[0]==='Apri'?'Apri nel browser':b[0]}</a>`).join('')}</div>`:a.k?`<p class="nota">Per gli altri è su autorizzazione: contiene ${a.k}.</p>`:'<p class="nota">Non è ancora online: il file si trova da Fra Paolo.</p>'}
+  ${NATIVO?`<div class="acts">${qui[a.id]?`<button class="btn go" data-avvia="${a.id}">Apri l’app installata</button>`:''}<button class="btn" id="scegli" style="font:inherit">${qui[a.id]?'Cambia app da aprire':'Ce l’ho installata: sceglila'}</button></div><div id="scelta"></div>`:''}${dove(a)?`<div class="acts"><a class="btn ${qui[a.id]?'':'go'}" ${apre(dove(a))}>${prog(a)?'Apri il progetto':'Riprendi la chat'}</a></div>`:ONLINE?'':'<p class="nota">Non ho trovato la chat di questa app.</p>'}
+  ${a.k&&ONLINE&&!chat.installa?`<div class="nota" id="ask"><h2>Serve l’autorizzazione</h2><p>Questa app contiene ${a.k}. Per scaricarla o usarla chiedi prima a Fra Paolo.</p>${RICHIESTE?modulo:`<p id="msg" class="msg">${msg(a)}</p><div class="acts"><button class="btn go" id="copy">Copia il messaggio</button></div>`}</div>`:a.b&&!chiusa(a)?`<div class="acts">${a.b.map((b,i)=>`<a class="btn ${i||dove(a)?'':'go'}" href="${b[1]}" target="_blank" rel="noopener">${NATIVO&&b[0]==='Apri'?'Apri nel browser':b[0]}</a>`).join('')}</div>`:a.k?`<p class="nota">Per gli altri è su autorizzazione: contiene ${a.k}.</p>`:'<p class="nota">Non è ancora online: il file si trova da Fra Paolo.</p>'}
   ${S.length?`<div class="shots">${S.map((s,i)=>`<button data-s="${i}" class="${a.id==='ruota'?'l':''}" aria-label="Ingrandisci lo screenshot ${i+1} di ${S.length}"><img src="img/${s}.webp" alt="Schermata ${i+1} di ${a.n}"></button>`).join('')}</div><p class="sm">Nomi, dati e cifre negli screenshot sono di esempio.</p>`:'<p class="nota">Screenshot non ancora disponibili.</p>'}
   <div class="txt"><section><h2>Che cosa fa</h2><p>${a.d}</p></section><section><h2>Funzioni</h2><ul>${a.f.map(f=>`<li>${f}</li>`).join('')}</ul></section></div>${via(a)?'<section class="ins" id="ins"></section>':''}`;
   installa(a);
