@@ -16,6 +16,20 @@ button,.btn{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;border
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<style>
+#mia{background:var(--blue);color:#fff;min-height:100dvh;padding:18px 0 110px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cima{display:flex;align-items:center;justify-content:space-between;gap:12px}.cima button{font:inherit}
+#gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(104px,22%),1fr));gap:22px 6px;margin-top:24px}
+.ico{position:relative;display:grid;justify-items:center;align-content:start;gap:7px;padding:0;border:0;background:none;color:#fff;font:14px/1.2 inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer;min-height:92px;border-radius:14px}
+.ico .ic{box-shadow:0 2px 8px #0004}.ico img{pointer-events:none}.ico span:last-child{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ico.piu .ic{background:#ffffff26;box-shadow:none;font-size:34px;line-height:1}
+.mod .ico:not(.piu){touch-action:none;cursor:grab}.mod .ico:not(.piu)::after{content:"×";position:absolute;top:-9px;left:calc(50% + 18px);width:28px;height:28px;border-radius:50%;background:#fff;color:#141b30;font:700 20px/28px sans-serif}
+.ico.via{opacity:.25}#fant{position:fixed;z-index:20;pointer-events:none;transform:translate(-50%,-60%) scale(1.12)}
+#nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;display:flex;gap:4px;padding:5px;border-radius:99px;background:var(--bg);box-shadow:0 3px 16px #0005}#nav button{font:inherit;font-weight:600;border-radius:99px;padding:9px 18px;background:none;white-space:nowrap}#nav [aria-pressed=true]{background:var(--act);color:var(--onact)}
+#home{padding-bottom:20px}footer{padding-bottom:96px!important}
+.sce{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px}.sce .ic{width:48px;height:48px;border-radius:12px}.sce b{flex:1}.sce i{font-style:normal;flex:none;min-width:92px;text-align:center;padding:7px 12px;border-radius:99px;background:var(--soft)}.sce[aria-pressed=true] i{background:var(--act);color:var(--onact)}
+</style>
+<div id="mia" hidden><div class="w"><div class="cima"><div role="img" aria-label="frApp"><svg viewBox="-128 -90 256 176" aria-hidden="true" style="display:block;height:56px"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26" stroke="#fff" stroke-width="14"/><path d="M-36 76L0 -80L36 76M-23 30H23" stroke="#ffc83d" stroke-width="19"/></g></svg></div><span id="ma2" style="margin-left:auto"></span><button id="mod" class="btn" style="background:#ffffff26;color:#fff">Modifica</button></div><div id="gr"></div><p id="vuota" style="margin-top:20px;max-width:34ch;color:#dbe5ff"></p></div></div>
 <div id="home">
 <style>
 .hero{background:var(--blue);color:#fff;overflow:hidden}.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:center;min-height:360px}
@@ -59,7 +73,8 @@ footer{text-align:center;padding:22px;border-top:1px solid var(--line);color:var
 </style>
 <main id="det" class="w" hidden></main>
 <dialog id="dlg" aria-label="Screenshot"><button id="x">Chiudi</button><div id="big"></div></dialog>
-<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 20</span></footer>
+<nav id="nav" aria-label="Pagine"><button data-pag="mia">Le mie</button><button data-pag="vetrina">Vetrina</button></nav>
+<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 21</span></footer>
 <script>
 {
 const CAT=['Preghiera e lettura','Oratorio','Casa e conti','Costruire e misurare','Telefono e PC'];
@@ -142,7 +157,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-agg]');if(
   if(!NATIVO)return location.reload();
   if(TEL&&TEL.aggiorna)TEL.aggiorna();else if(window.frappAggiorna)window.frappAggiorna();else window.frappEsito('no')});
 function testa(){
-  $('mi').style.display=gia?'none':'';$('ma').innerHTML=nuova?`<button class="btn" data-agg style="font:inherit;background:var(--gold);color:#141b30">Aggiorna a Mk ${nuova}</button>`:'';
+  $('mi').style.display=gia?'none':'';$('ma').innerHTML=$('ma2').innerHTML=nuova?`<button class="btn" data-agg style="font:inherit;background:var(--gold);color:#141b30">Aggiorna a Mk ${nuova}</button>`:'';
   const u=dove(SELF);$('mc').innerHTML=u?`<a class="btn" ${apre(u)} style="background:#fff;color:#141b30">Parla di FrApp</a>`:ONLINE&&ENTRA?`<a class="btn" href="${ENTRA}" style="background:#fff;color:#141b30">Entra con Google</a>`:'';
   $('pie').innerHTML=(ONLINE&&u?'<p style="margin-bottom:14px"><button id="esci">Esci</button></p>':'')+(gia&&!NATIVO?'<p style="margin-bottom:14px"><a href="#installa" style="color:inherit">Installa FrApp su un altro dispositivo</a></p>':'');
 }
@@ -160,6 +175,58 @@ function list(){
   $('tabs').innerHTML=['Tutte',...CAT].map((c,i)=>`<button data-c="${i-1}" aria-pressed="${i-1===cat}">${c}</button>`).join('');
   const L=APPS.filter(a=>(cat<0||a.c===cat)&&(!q||low([a.n,a.s,a.d,...a.f].join(' ')).includes(q)));
   $('list').innerHTML=L.length?CAT.map((c,i)=>{const l=L.filter(a=>a.c===i);return l.length?`<section><h2>${c}</h2><div class="grid">${l.map(row).join('')}</div></section>`:''}).join(''):'<p class="none">Nessuna app trovata. Prova con un’altra parola.</p>';
+  disegna();
+}
+// Pagina «Le mie»: icone scelte e ordinate come sul telefono, ricordate su questo dispositivo
+const ICONE={id:'icone',n:'Scegli le icone'};
+let pag='vetrina',mia=[],mod=false,tr=null,miaH='';
+try{if(localStorage.frappPag==='mia')pag='mia';mia=JSON.parse(localStorage.frappMia||'[]')}catch{}
+mia=(Array.isArray(mia)?mia:[]).filter(i=>APPS.some(a=>a.id===i));
+const salva=()=>{try{localStorage.frappMia=JSON.stringify(mia)}catch{}};
+function disegna(){
+  if(tr)return;
+  $('gr').classList.toggle('mod',mod);$('mod').textContent=mod?'Fine':'Modifica';$('mod').hidden=!mia.length;
+  $('vuota').textContent=mia.length?(mod?'Trascina le icone per spostarle. Tocca × per toglierle.':''):'Qui metti le icone che usi di più. Tocca + per sceglierle.';
+  const h=mia.map(i=>{const a=APPS.find(x=>x.id===i),v=via(a),dentro=`${icon(a)}<span>${a.n}</span>`;
+    return mod?`<div class="ico" data-i="${i}" role="button" tabindex="0" aria-label="Togli ${a.n}">${dentro}</div>`:qui[i]?`<button class="ico" data-i="${i}" data-avvia="${i}">${dentro}</button>`:v&&v.u?`<a class="ico" data-i="${i}" href="${v.u}" target="_blank" rel="noopener" draggable="false">${dentro}</a>`:`<a class="ico" data-i="${i}" href="#${i}" draggable="false">${dentro}</a>`}).join('')+`<a class="ico piu" href="#icone" draggable="false"><span class="ic">+</span><span>Aggiungi</span></a>`;
+  if(h!==miaH)$('gr').innerHTML=miaH=h;
+}
+function vai(p){pag=p;mod=false;try{localStorage.frappPag=p}catch{}disegna();mostra();scrollTo(0,0)}
+function mostra(){
+  $('mia').hidden=!!cur||pag!=='mia';$('home').hidden=!!cur||pag==='mia';$('det').hidden=!cur;$('nav').hidden=!!cur;$('nav').style.display=cur?'none':'';
+  document.querySelector('footer').hidden=!cur&&pag==='mia';
+  for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-pressed',b.dataset.pag===pag);
+}
+function icone(){
+  const nuove=APPS.filter(a=>qui[a.id]&&!mia.includes(a.id));
+  $('det').innerHTML=`<p style="margin-top:14px"><button id="back">← Fatto</button></p><h1 style="margin-top:18px">Scegli le icone</h1>${nuove.length?`<div class="acts"><button class="btn go" id="tutte" style="font:inherit">Metti quelle installate (${nuove.length})</button></div>`:''}<div style="margin:18px 0 40px">${APPS.map(a=>`<button class="sce" data-sce="${a.id}" aria-pressed="${mia.includes(a.id)}">${icon(a)}<b>${a.n}</b><i>${mia.includes(a.id)?'Messa':'Metti'}</i></button>`).join('')}</div>`;
+  $('back').onclick=home;
+  if($('tutte'))$('tutte').onclick=()=>{mia.push(...nuove.map(a=>a.id));salva();icone();disegna()};
+}
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-pag]');if(p)return vai(p.dataset.pag);
+  if(e.target.id==='mod'){mod=!mod;return disegna()}
+  const c=e.target.closest('[data-sce]');if(c){const i=c.dataset.sce,k=mia.indexOf(i);k<0?mia.push(i):mia.splice(k,1);salva();disegna();c.setAttribute('aria-pressed',k<0);c.querySelector('i').textContent=k<0?'Messa':'Metti'}
+});
+// Pressione lunga: entra in modifica e trascina
+{
+  const G=$('gr');let el=null,x0=0,y0=0,x1=0,y1=0,ora=0,tap=false;
+  const inizia=()=>{mod=true;tr=el;el.removeAttribute('href');delete el.dataset.avvia;const f=el.cloneNode(true);f.id='fant';f.style.width=el.offsetWidth+'px';f.style.left=x1+'px';f.style.top=y1+'px';document.body.append(f);el.classList.add('via');G.classList.add('mod');try{navigator.vibrate?.(15)}catch{}};
+  G.addEventListener('contextmenu',e=>e.preventDefault());
+  G.addEventListener('dragstart',e=>e.preventDefault());
+  G.addEventListener('pointerdown',e=>{const b=e.target.closest('.ico:not(.piu)');if(!b||e.button)return;el=b;x0=x1=e.clientX;y0=y1=e.clientY;tap=false;const r=b.querySelector('.ic').getBoundingClientRect();
+    if(mod){tap=x0>r.left+r.width/2+10&&y0<r.top+24;return}
+    ora=setTimeout(inizia,450)});
+  document.addEventListener('pointermove',e=>{if(!el)return;x1=e.clientX;y1=e.clientY;const d=Math.hypot(x1-x0,y1-y0);
+    if(!tr){if(d<8)return;clearTimeout(ora);if(!mod){el=null;return}inizia()}
+    const f=$('fant');f.style.left=x1+'px';f.style.top=y1+'px';if(y1<70)scrollBy(0,-12);else if(y1>innerHeight-90)scrollBy(0,12);
+    const s=document.elementFromPoint(x1,y1)?.closest('#gr .ico:not(.piu)');if(s&&s!==tr){const L=[...G.children];L.indexOf(tr)<L.indexOf(s)?s.after(tr):s.before(tr)}});
+  const fine=()=>{clearTimeout(ora);if(!el)return;const b=el;el=null;
+    if(tr){$('fant')?.remove();mia=[...G.querySelectorAll('[data-i]')].map(n=>n.dataset.i);salva();tr=null;miaH='';setTimeout(disegna,60);return}
+    if(mod&&tap){mia=mia.filter(i=>i!==b.dataset.i);salva();if(!mia.length)mod=false;setTimeout(disegna,60)}};
+  document.addEventListener('pointerup',fine);document.addEventListener('pointercancel',fine);
+  G.addEventListener('touchmove',e=>{if(tr)e.preventDefault()},{passive:false});
+  G.addEventListener('keydown',e=>{const b=e.target.closest('.mod [data-i]');if(b&&/^(Enter| )$/.test(e.key)){mia=mia.filter(i=>i!==b.dataset.i);salva();disegna()}});
 }
 function setCat(c){cat=c;list();const b=document.querySelector('#tabs [aria-pressed=true]'),t=$('tabs');t.scrollLeft=b.offsetLeft-t.offsetLeft-60;const top=document.querySelector('.bar').offsetTop;if(scrollY>top)scrollTo(0,document.querySelector('.hero').offsetHeight)}
 // Installazione: tipo 'web' = sito vero, 'claude' = pagina dentro Claude, 'apk' = solo file Android
@@ -207,6 +274,7 @@ document.addEventListener('click',e=>{if(e.target.id==='ora'&&chiama){const c=ch
   const st=await D.install.state();if(st!=='unavailable'){desk=st;if(st==='installed'){gia=true;testa()}if(cur===SELF)installa(SELF)}
 }catch{}})();
 function detail(a){
+  if(a===ICONE)return icone();
   if(a===SELF){$('det').innerHTML=`<p style="margin-top:14px"><button id="back">← Tutte le app</button></p><img src="ico/frapp.svg" alt="Icona di FrApp" width="112" height="112" style="display:block;margin-top:18px"><h1 style="margin-top:18px">Installa FrApp</h1><p style="margin-top:8px">Avrai l’icona sul telefono o sul computer, come un’app vera.</p><section class="ins" id="ins" style="border:0;padding-bottom:0"></section>${gia?'':'<div class="acts"><button class="btn" id="fatto">L’ho già installata</button></div>'}`;if($('fatto'))$('fatto').onclick=()=>{gia=true;try{localStorage.frappInstallata='1'}catch{}testa();home()};$('back').onclick=home;installa(a);return}
   const S=shots(a);
   $('det').innerHTML=`<p style="margin-top:14px"><button id="back">← Tutte le app</button></p><div class="top">${icon(a)}<div><h1>${a.n}</h1><p>${CAT[a.c]}</p><p><b>Versione: <span id="ver">${ver(a)}</span></b></p></div></div>
@@ -248,11 +316,10 @@ let inside=false;
 function home(){if(inside)history.back();else location.hash=''}
 function route(){
   if($('dlg').open)$('dlg').close();
-  const a=[SELF,...APPS].find(x=>'#'+x.id===location.hash);
+  const a=[SELF,ICONE,...APPS].find(x=>'#'+x.id===location.hash);
   if(a&&!cur)y=scrollY;
-  $('home').hidden=!!a;$('det').hidden=!a;
-  if(a){detail(a);scrollTo(0,0)}else if(cur){inside=false;scrollTo(0,y)}
-  cur=a||null;
+  const prima=cur;cur=a||null;mostra();
+  if(a){detail(a);scrollTo(0,0)}else if(prima){inside=false;scrollTo(0,y)}
 }
 try{if(localStorage.frappInstallata)gia=true}catch{}
 if(NATIVO||matchMedia('(display-mode:standalone),(display-mode:window-controls-overlay),(display-mode:minimal-ui)').matches)gia=true;
@@ -286,7 +353,9 @@ addEventListener('keydown',e=>{if($('dlg').open&&/^Arrow(Left|Right)$/.test(e.ke
 let t=null;
 addEventListener('touchstart',e=>{t=e.touches.length===1&&!$('dlg').open&&!e.target.closest('.tabs,.shots,input')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 addEventListener('touchend',e=>{if(!t)return;const p=e.changedTouches[0],dx=p.clientX-t[0],dy=p.clientY-t[1];t=null;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;const k=dx<0?1:-1;
-  if(cur===SELF)return;
+  if(cur===SELF||cur===ICONE||mod)return;
+  if(!cur&&pag==='mia'){if(k===1)vai('vetrina');return}
+  if(!cur&&k<0&&cat===-1)return vai('mia');
   if(cur){const a=APPS[APPS.indexOf(cur)+k];if(a){history.replaceState(null,'','#'+a.id);route()}}
   else{const n=cat+k;if(n>=-1&&n<CAT.length)setCat(n)}},{passive:true});
 }
