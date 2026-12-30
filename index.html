@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>FrApp</title>
+<meta name="claude:search" content="Vetrina di tutte le app di Fra Paolo, come un piccolo negozio di app. Si cercano per nome o per categoria e ogni app ha una scheda con icona, descrizione, screenshot versione e pulsanti per aprirla, scaricarla, installarla su telefono o computer o chiedere l’autorizzazione. Fascia blu e oro in alto, poi elenco con icone colorate. Catalogo app, app store personale.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1326);--ink:light-dark(#141b30,#eef2fc);--dim:light-dark(#525d78,#a9b5d2);--line:light-dark(#dde3f0,#26314f);--soft:light-dark(#eef2fc,#18213b);--blue:#173a8f;--act:light-dark(#173a8f,#ffc83d);--onact:light-dark(#fff,#141b30);--gold:#ffc83d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.1;font-weight:800}h2{font-size:24px}
+.w{max-width:1160px;margin:auto;padding-inline:18px}
+button,.btn{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--soft);color:var(--ink)}
+.btn.go{background:var(--act);color:var(--onact)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ic{width:64px;height:64px;border-radius:16px;overflow:hidden;flex:none;display:grid;place-items:center;color:#fff}.ic img{width:100%;height:100%;object-fit:cover;display:block}.ic svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="home">
+<style>
+.hero{background:var(--blue);color:#fff;overflow:hidden}.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:center;min-height:360px}
+.hero h1{font-size:clamp(34px,5vw,52px)}.hero p{margin-top:12px;color:#dbe5ff;max-width:34ch}
+.hero .logo{font-size:clamp(56px,9vw,88px);letter-spacing:-.01em}.logo span{color:var(--gold);font-size:1.22em;line-height:.8}
+.fan{position:relative;height:360px}.fan a{position:absolute;width:31%;max-width:170px;aspect-ratio:1/2;border-radius:18px;overflow:hidden;border:5px solid #0a1a45;top:44px}
+.fan img{width:100%;height:100%;object-fit:cover;display:block}
+.fan a:nth-child(1){left:2%;top:96px}.fan a:nth-child(2){left:66%;top:96px}.fan a:nth-child(3){left:34%;top:36px}
+@media(max-width:720px){.hero .w{grid-template-columns:minmax(0,1fr);gap:0;padding-top:28px}.fan{height:236px;max-width:420px;width:100%;margin:auto}.fan a:nth-child(3){top:22px}.fan a:nth-child(1),.fan a:nth-child(2){top:62px}}
+</style>
+<header class="hero"><div class="w"><div><h1 class="logo" aria-label="frApp"><svg viewBox="-128 -90 256 176" aria-hidden="true" style="display:block;height:clamp(112px,14vw,145px)"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26" stroke="#fff" stroke-width="14"/><path d="M-36 76L0 -80L36 76M-23 30H23" stroke="#ffc83d" stroke-width="19"/></g></svg></h1><p>Le <b id="tot"></b> app di Fra Paolo per pregare, animare l’oratorio, tenere i conti e costruire cose.</p><p id="metti" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn" id="mi" href="#installa" style="background:var(--gold);color:#141b30">Installa FrApp</a><span id="mc" style="display:contents"></span></p></div>
+<div class="fan"><a href="#preghi" aria-label="Preghi"><img src="img/preghi-1.webp" alt=""></a><a href="#watchp" aria-label="WatchP"><img src="img/watchp-1.webp" alt=""></a><a href="#biblessia" aria-label="Biblessia"><img src="img/biblessia-2.webp" alt=""></a></div></div></header>
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+#q{width:100%;min-height:48px;font:inherit;border:2px solid var(--line);border-radius:14px;padding:8px 16px;background:var(--bg);color:var(--ink)}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;scrollbar-width:none;padding:3px}.tabs button{flex:none;border-radius:99px;padding:8px 16px}.tabs [aria-pressed=true]{background:var(--act);color:var(--onact)}
+#list{padding-block:22px 40px;min-height:60vh}#list section+section{margin-top:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:4px 28px;margin-top:10px}
+.riga{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}[data-avvia]{font:inherit}.due{flex:none;display:grid;gap:6px;text-align:center}.vai{flex:none;padding:8px 14px}.app{flex:1;display:flex;gap:14px;align-items:center;padding:12px 0;text-decoration:none;color:inherit}.app b{display:block;font-size:18px;line-height:1.25}.app span span{color:var(--dim);font-size:15px;line-height:1.35;display:block;margin-top:2px}
+.app small{display:block;font-size:14px;font-weight:600;margin-top:3px}.app i{font-style:normal;color:light-dark(#9a4a00,#ffc83d)}
+.none{padding:40px 0;color:var(--dim)}
+</style>
+<div class="bar"><div class="w"><input id="q" type="search" placeholder="Cerca un’app" aria-label="Cerca un’app"><div class="tabs" id="tabs"></div></div></div>
+<main class="w" id="list"></main>
+</div>
+<style>
+#det .top{display:flex;gap:18px;align-items:center;margin-top:18px}#det .top .ic{width:92px;height:92px;border-radius:22px}#det h1{font-size:clamp(28px,6vw,42px)}
+#det .top p{color:var(--dim);margin-top:6px}.acts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.acts .btn{flex:1 1 200px;max-width:340px}
+.shots{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;margin-inline:-18px;padding-inline:18px;scroll-padding-inline:18px}
+.shots button{flex:none;padding:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);scroll-snap-align:start;background:var(--soft)}.shots img{display:block;height:min(440px,62vh);width:auto}.shots button.l img{height:auto;width:min(620px,84vw)}
+.txt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:26px 40px;margin:26px 0 40px}.txt ul{margin:10px 0 0;padding-left:22px}.txt li{margin-bottom:6px}.txt p{margin-top:10px;max-width:62ch}
+.nota{background:var(--soft);border-radius:14px;padding:14px 16px;margin:18px 0}
+.nota h2{font-size:20px}.nota p{margin-top:8px}.nota .acts{margin:14px 0 4px}.nota button{background:var(--bg)}.msg{background:var(--bg);border-radius:10px;padding:12px 14px}
+.nota label{display:block;font-weight:600;margin-top:12px}.nota input,.nota textarea{width:100%;min-height:46px;font:inherit;border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.ins{border-top:1px solid var(--line);padding:26px 0 34px}.ins .tabs{margin:12px 0 4px;flex-wrap:wrap}.ins ol{margin:12px 0;padding-left:24px;max-width:62ch}.ins li{margin-bottom:8px}
+.sm{font-size:15px;color:var(--dim)}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#060a16;color:#fff}
+#big{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory}#big div{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:60px 12px 16px;height:100%}#big img{max-width:100%;max-height:100%;border-radius:12px}
+#x{position:absolute;top:10px;right:12px;z-index:2;background:#fff;color:#141b30}
+footer{text-align:center;padding:22px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+</style>
+<main id="det" class="w" hidden></main>
+<dialog id="dlg" aria-label="Screenshot"><button id="x">Chiudi</button><div id="big"></div></dialog>
+<footer><div id="pie"></div>CxAdGeM_Fp · Mk 18</footer>
+<script>
+{
+const CAT=['Preghiera e lettura','Oratorio','Casa e conti','Costruire e misurare','Telefono e PC'];
+const G='https://paleletribu.github.io/',R='https://github.com/paleletribu/',A='https://claude.ai/artifact/';
+// id, nome, categoria, riga breve, descrizione, funzioni, n° primo/ultimo screenshot, Mk, pulsanti [testo, link], g = icona disegnata [colore, tracciato]
+const APPS=[
+{id:'biblessia',n:'Biblessia',c:0,s:'Legge gli ebook, anche ad alta voce',d:'Il lettore di ebook con biblioteche condivise: ognuno entra con il suo nome, ritrova il segno dove si era fermato e può ascoltare il libro invece di leggerlo.',f:['Apre EPUB, PDF, MOBI, FB2, TXT e HTML','Lettura ad alta voce, anche a schermo spento','Biblioteca personale o condivisa, con inviti','Preferiti, citazioni e sottolineature','Traduzione dall’inglese sul dispositivo'],i:[2,3],mk:'⎊1.7',b:[['Apri',G+'Biblessia/'],['Scarica APK',G+'Biblessia/Biblessia.apk']]},
+{id:'preghi',n:'Preghi',c:0,s:'Il libro delle preghiere in tasca',d:'Tutte le preghiere del libretto, suggerite secondo l’ora e il giorno liturgico. All’apertura mostra che cosa pregare adesso.',f:['Preghiere del momento, santo e colore del giorno','Pagine da girare o testo da scorrere','Lettura vocale con velocità regolabile','Calendario con novene, tridui e ricorrenze','Preferiti e accesso rapido da personalizzare'],i:[1,3],mk:'⎊1.14',b:[['Apri',A+'92nWisd1KU6zGXJMqAdMny']]},
+{id:'opere',n:'Opere FCIM',c:0,s:'Avvisi ed eventi di ogni opera della Famiglia',d:'Si sceglie la propria opera e si trovano i suoi avvisi e i suoi eventi, insieme a quelli generali della Famiglia del Cuore Immacolato di Maria.',f:['Testi letti dai siti delle opere','Libretto «Francesco e Giacinta, pregate con me»','Contatti di ogni opera','Tema chiaro o scuro'],x:['opere-1','opere-2','libretto-1'],mk:'52',b:[['Apri',G+'FCIM/'],['Scarica APK',R+'FCIM/releases/latest']]},
+{id:'pellegrina',k:'i dati delle famiglie e il codice di collegamento al foglio',n:'Madonna Pellegrina',c:0,s:'Il calendario delle visite alle famiglie',d:'Mostra da chi si trova adesso la Madonna Pellegrina e dove andrà mercoledì prossimo. Porta all’indirizzo e prepara i messaggi.',f:['Prima pagina con le due famiglie, attuale e prossima','Messaggi WhatsApp già scritti','Navigazione fino all’indirizzo','Stagioni da settembre ad agosto','Sincronizzata con Google Fogli'],i:[1,2],mk:'32'},
+{id:'anima',k:'il collegamento ai dati dei ragazzi iscritti',n:'animaOratori',c:1,s:'Presenze, iscrizioni e squadre',d:'L’app dell’Oratorio Estivo: gli animatori segnano le presenze tutti insieme, i responsabili confermano le iscrizioni e formano le squadre.',f:['Appello con un tocco','PIN personale e tre livelli di accesso','Squadre sorteggiate ed equilibrate per classe','Stampe, riepiloghi e archivio degli anni'],i:[1,3],mk:'48'},
+{id:'giochi',n:'Giochi Oratorio',c:1,s:'152 giochi da cercare e segnapunti',d:'Il catalogo dei giochi per gli animatori: si filtra per età, numero di ragazzi, durata e luogo, oppure si lascia scegliere al caso.',f:['Filtri per tipo, persone, tempo, età e luogo','Gioco a caso','Punteggi di quattro squadre','Foto da aggiungere a ogni gioco'],i:[1,2],mk:'5',b:[['Apri',A+'2VoNUXCk5GSzz8me6UvpGG']],g:['#c2541c','<circle cx="12" cy="12" r="9"/><path d="m12 7 4.5 3.3-1.7 5.2H9.200l-1.700-5.200zM12 3v4M21 10l-4.500.300M17 19.500l-2.200-4M7 19.500l2.200-4M3 10l4.500.300"/>']},
+{id:'caccia',n:'Caccia al tesoro',c:1,s:'Prepara mappa, tappe e bigliettini',d:'Si carica una mappa, si toccano i punti dove nascondere gli indizi e l’app prepara i percorsi e i bigliettini per ogni squadra.',f:['Tappe con indovinello, QR code o GPS','Un ordine diverso per ogni squadra','Bigliettini in PDF, anche fronte e retro','Elenco per segnare che cosa è già nascosto'],i:[1,3],mk:'⎊85.13',b:[['Apri',A+'NwBZEroD75pfPWrBt7y5CC']]},
+{id:'ruota',n:'Ruota della Fortuna',c:1,s:'Il gioco televisivo per il proiettore',d:'Tabellone, ruota e squadre per una serata in oratorio, con regia e schermo separato per il pubblico.',f:['Due schermi: regia e pubblico','Frasi, spicchi, suoni e timer da cambiare','Vocali, soluzione, jolly e bancarotta','Pacchetti ZIP da passare ad altri'],i:[1,2],mk:'56',e:1},
+{id:'tombola',n:'Tombola',c:1,s:'Tabellone, estrazioni e cartelle da stampare',d:'La tombola da proiettare in oratorio: un tocco estrae il numero e il tabellone lo segna, mentre le cartelle si stampano dall’app.',f:['Vari tabelloni, anche giganti','Cartelle in PDF, tutte diverse','Premi dall’ambo in su','Controllo delle vincite dal numero della cartella','Vari colori, con il logo della Famiglia'],i:[1,2],mk:'2',b:[['Apri',A+'WzaLrfGp3qEYad6jpxvbSN']]},
+{id:'acutis',n:'Carlo Acutis',c:1,s:'La tappa a quiz della Caccia ai Santi',d:'«L’Autostrada per il Cielo»: una sfida a livelli sulla vita di san Carlo Acutis, disegnata come il suo telefono.',f:['Tre livelli da superare','Domande a scelta multipla','Suoni e schermo intero'],i:[1,1],e:1,g:['#1a1f5c','<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9.500 9.500h5M11 19h2"/>']},
+{id:'rendi',n:'Rendi',c:2,s:'Spese, portafogli e rendiconto',d:'Si segnano entrate e uscite e a fine mese il rendiconto è pronto da stampare o condividere, senza aspettare una mail.',f:['Più conti e portafogli indipendenti','Categorie con icone e colori','Rendiconto in stampa, PDF ed Excel','Funziona anche senza internet','Copia su Google Fogli, se la si collega'],i:[1,2],mk:'80',b:[['Apri',G+'Rendi_onLine/']]},
+{id:'contasoldi',n:'Conta Soldi',c:2,s:'Conta monete e banconote',d:'Si scrive quanti pezzi ci sono e il totale è già fatto. Poi divide tutto in gruppi da una cifra fissa e dice che cosa resta.',f:['Totale sempre in vista','Più pagine di conteggio','Gruppi di pari importo e resto','Stampa sulla stampante Bluetooth MX06'],i:[1,3],mk:'35',b:[['Apri',G+'ContaSoldi/']]},
+{id:'frauto',k:'targhe e foto dei mezzi della comunità',n:'FrAuto',c:2,s:'Il parco auto della comunità',d:'Scadenze, manutenzioni e controlli di tutti i mezzi. I controlli frequenti si segnano con un tocco: rosso da fare, verde fatto.',f:['Controlli rapidi per ogni auto','Assicurazione, revisione e bollo in ordine di data','Registro degli interventi','Dati condivisi tra più persone'],i:[1,3],mk:'19',sv:1},
+{id:'compra',k:'il collegamento a un foglio personale',n:'Compra al momento giusto',c:2,s:'Tiene d’occhio i prezzi dei desideri',d:'Si scrive che cosa serve e quanto si vuole spendere. L’app mette a confronto i candidati e segue il prezzo fino all’obiettivo.',f:['Grafico dei prezzi','Obiettivo di spesa per ogni prodotto','Negozi e usato tenuti distinti'],i:[1,2],mk:'17',g:['#0c6b58','<path d="M3 4h3l2.500 11h9L20 8H7"/><circle cx="10" cy="19" r="1.500"/><circle cx="17" cy="19" r="1.500"/>']},
+{id:'vinted',n:'Vinted da foto',c:2,s:'Dalle foto all’annuncio pronto',d:'Si caricano le foto e l’intelligenza artificiale scrive titolo, descrizione e prezzo da copiare su Vinted.',f:['Tante foto insieme, divise per articolo','Testi da copiare con un tocco','Stato di ogni articolo: da pubblicare, pubblicato, venduto'],i:[1,1],mk:'9',b:[['Apri',A+'2Xw3VTRKLhroYeo9BKzFHq']],g:['#04777d','<path d="M9 4 3 7l2 4 2-1v10h10V10l2 1 2-4-6-3a3 3 0 0 1-6 0z"/>']},
+{id:'pasti',k:'il collegamento a un foglio personale',n:'Scelte pasti',c:2,s:'Che cosa mangio oggi, senza messaggi',d:'Ogni giorno si segna se si vuole primo, secondo, contorno e cena, e la scelta arriva a chi cucina.',f:['Vista per giorno, settimana e mese','Quantità per ogni portata','Totali della settimana'],i:[1,2],g:['#1f6b4f','<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4"/>']},
+{id:'laserbrio',n:'laserBrio',c:3,s:'Incisione e taglio laser in pochi passi',d:'Il laser spiegato facile, pensato per lo Sculpfun S9: si sceglie che cosa fare e l’app guida passo per passo.',f:['Incide immagini e taglia progetti','Schede di prova per ogni materiale','Scarpiera modulare e altri progetti pronti','Prova anche senza laser collegato'],i:[2,3],mk:'63',b:[['Apri',G+'laserbrio/']]},
+{id:'misura',n:'Misura sulla foto',c:3,s:'Metri e aree su una foto dall’alto',d:'Si carica lo screenshot di una mappa, si imposta la scala e si misurano distanze e superfici direttamente sull’immagine.',f:['Distanze, aree e forme con misure precise','Scala presa dalla barra di Google Maps','Lente sopra il dito per mirare bene','Disegno libero ed esportazione'],i:[1,2],mk:'5',b:[['Apri',A+'4vPdYeGY4esECSzWYfjMUs']],g:['#a8620b','<path d="m3 16 13-13 5 5L8 21zM7 12l2 2M10 9l3 3M13 6l2 2"/>']},
+{id:'giardino',n:'Giardino 3D',c:3,s:'La tensostruttura vista prima di montarla',d:'Il giardino ricostruito in tre dimensioni con i due gazebo da 10 × 10 metri, per provarne posizione, altezza e colore.',f:['Sette punti di vista','Misure dei gazebo con i cursori','Spazio libero dalle piante regolabile'],i:[1,2],mk:'5',b:[['Apri',A+'SYvKWUY7fe532ZjyqTFKyq']],g:['#3f7d2c','<path d="M12 4 3 13h18zM5 13v7M19 13v7M12 4V2"/>']},
+{id:'volte',n:'Volte a stella',c:3,s:'Misure e conci delle volte in pietra',d:'Si inseriscono le misure della stanza e l’app calcola raggi, centine, filari e numero di conci, con il disegno della volta.',f:['Sei tipi di volta, compresa la stella salentina','Modello 3D, pianta e sezione','Quote delle centine da copiare'],i:[1,3],b:[['Apri',A+'7kwARoeL2mxmR5MemA8sMR']],g:['#8c3b2e','<path d="M12 2l2.500 7.500L22 12l-7.500 2.500L12 22l-2.500-7.500L2 12l7.500-2.500z"/>']},
+{id:'watchp',n:'WatchP',c:4,s:'Orologio e bilancia in un’app sola',d:'Passi, battito, sonno e peso di dispositivi diversi letti nello stesso posto, con un’app compagna per l’orologio.',f:['Rapporto del corpo dalla bilancia Xiaomi','Andamento a 30 giorni, un anno o tutto','Sveglie con nome, anche mensili','Trova telefono dall’orologio'],i:[1,4],mk:'80',b:[['Scarica APK',R+'mywatch/releases/latest']],sv:1},
+{id:'whisky',n:'Whiskyitaly',c:4,s:'Un negozio di whisky fatto app',d:'Una proposta di app per il sito whiskyitaly.it: novità, offerte e un consiglio per arrivare alla bottiglia giusta.',f:['Percorso veloce in due tocchi','Labirinto dei sapori','Preferiti e collezione','Solo per maggiorenni'],i:[1,2],mk:'27',e:1},
+{id:'m3u',n:'Lista M3U',c:4,s:'La propria lista di canali in chiaro',d:'Si raccolgono i collegamenti ai canali legali in chiaro e si ottiene una playlist per IPTV Smarters Pro.',f:['Canali divisi per gruppo','Importa ed esporta la playlist'],i:[1,1],mk:'1',b:[['Apri',A+'2LN5TbBYwcUygCSBH6LSzW']],g:['#3b4fd8','<rect x="3" y="7" width="18" height="12" rx="2"/><path d="m8 3 4 4 4-4"/>']},
+{id:'tessere',n:'Lettore tessere',c:4,s:'Legge una tessera con l’NFC',d:'Si appoggia una tessera al retro del telefono e si vedono il suo codice e i dati leggibili.',f:['Storico delle letture','Serve un telefono Android con NFC'],i:[1,1],mk:'1',b:[['Apri',A+'STfQRD7tnnwr2XAmA2biyD']],g:['#7a1f2e','<rect x="3" y="8" width="11" height="13" rx="2"/><path d="M14 4a6 6 0 0 1 6 6M14 1a9 9 0 0 1 9 9"/>']},
+{id:'ytm',n:'YouTube Music Leggero',c:4,s:'La musica senza appesantire il PC',d:'Una finestra leggera per ascoltare YouTube Music, sul computer e sul telefono.',f:['Solo audio','Continua a schermo bloccato','Comandi dalle cuffie'],e:1},
+{id:'impagina',n:'Impagina segnalibri',c:4,s:'Mette i segnalibri sul foglio di stampa',d:'Programma per Windows che dispone i segnalibri dei santi sulla pagina, pronti da stampare.',f:['Foglio A4 o più grande','Esporta in PDF'],e:1},
+{id:'webapp2app',mk:'5',n:'webapp2app',c:4,s:'Trasforma una pagina in un’app',d:'Si trascina un file HTML e se ne ottiene un programma per Windows o un’app Android. È servito per molte delle app di questa pagina.',f:['Crea EXE e APK','Accetta anche un solo file','Scarica da solo quello che serve'],e:1},
+{id:'nfccasa',k:'il collegamento all’elenco di chi usa l’app',n:'NFC Casa',c:4,s:'Tocca un tag e si accende la luce',d:'Legge e scrive tag NFC che comandano luci e interruttori di casa attraverso Google Home.',f:['App Android','Luci e interruttori Tapo e SmartLife'],g:['#b8541a','<path d="m3 11 9-8 9 8v10H3zM9 15a4 4 0 0 1 6 0M12 18h.01"/>']},
+{id:'ndo6',mk:'4',k:'le posizioni dei familiari',n:'Ndo6',c:4,s:'Dove siamo, in famiglia',d:'La posizione dei familiari su una mappa, con luoghi, avvisi, chat e richiesta di aiuto.',f:['Modalità invisibile','Storico dei percorsi','Posizione adattiva per risparmiare batteria'],g:['#c02a4d','<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/>']},
+{id:'percorso',n:'Lungo il percorso',c:4,s:'Benzinai e pasticcerie sulla strada',d:'Si scrive da dove si parte e dove si va e l’app cerca le soste lungo il tragitto.',f:['Benzinai, pasticcerie e altri luoghi'],e:1,g:['#0b7a43','<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.500 3.500 0 0 0 0-7H9a3.500 3.500 0 0 1 0-7h7"/>']},
+{id:'allarme',n:'Centro allarme',c:4,s:'Un vecchio telefono che fa la guardia',d:'Usa camere, microfono e sensori di un telefono Android in disuso e avvisa quando succede qualcosa.',f:['Solo Android sul telefono che fa la guardia','Avvisi anche su iPhone'],e:1,g:['#a31621','<path d="M6 17V11a6 6 0 0 1 12 0v6zM4 20h16M12 2v1M3 6l1.500 1M21 6l-1.500 1"/>']},
+{id:'leggichat',n:'Leggi Chat',c:4,s:'Legge ad alta voce le chat lunghe',d:'Con una chat di WhatsApp aperta, legge i messaggi sullo schermo e lo fa scorrere da sola.',f:['App Android','Prototipo ancora da provare'],e:1,g:['#1b7f5c','<path d="M4 4h16v12H10l-5 5v-5H4zM9 9v3M12 7.500v5M15 9v3"/>']},
+{id:'mx06',mk:'5',n:'Stampa MX06',c:4,s:'Stampa al volo sulla stampantina',d:'Manda testi e immagini alla stampante termica Bluetooth MX06, senza l’app del produttore.',f:['Da telefono e da PC'],e:1,g:['#5a4a9c','<path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/>']}
+];
+let chat={},cat=-1,y=0,cur=null,gia=false;
+// I link claude:// sono bloccati dentro gli artifact: le chat usano il link normale
+const apre=u=>`href="${u}" target="_blank" rel="noopener"`;
+// App installate: solo nei programmi veri (exe e APK), che offrono window.frappElenco/frappAvvia o l'oggetto FrAppTel
+const TEL=window.FrAppTel,NATIVO=!!(TEL||window.frappElenco);
+const ALT={biblessia:['Libressia'],opere:['Opere'],pellegrina:['Pellegrina'],giochi:['Giocatorio'],acutis:['Carlo Acutis — Autostrada per il Cielo'],rendi:['Rendiconto spese'],contasoldi:['Conta soldi'],misura:['Misura e disegna sulla foto'],watchp:['MyWatch'],tessere:['Lettore tessere albergo'],ndo6:['Dove Siamo'],leggichat:['LeggiChat'],allarme:['CentroAllarme'],nfccasa:['NFC domotica'],giardino:['Giardino 3D – tensostruttura'],whisky:['Whisky Italy'],ytm:TEL?[]:['YouTube Music']};
+const liscio=t=>t.replace(/\s+[–-]\s+Claude artifact$/i,'').normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase();
+let qui={},firma='';
+async function cercaApp(){
+  if(!NATIVO)return;
+  try{
+    const e=JSON.parse(TEL?TEL.elenco():await window.frappElenco()),m={};for(const n of e)m[liscio(n)]??=n;
+    const q={};for(const a of APPS)for(const n of[a.n,...(ALT[a.id]||[])])if(m[liscio(n)]){q[a.id]=m[liscio(n)];break}
+    const f=JSON.stringify(q);if(f===firma)return;firma=f;qui=q;list();if(cur&&cur!==SELF)detail(cur);
+  }catch{}
+}
+addEventListener('focus',cercaApp);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cercaApp()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-avvia]');if(b&&qui[b.dataset.avvia])TEL?TEL.avvia(qui[b.dataset.avvia]):window.frappAvvia(qui[b.dataset.avvia])});
+function testa(){
+  $('mi').style.display=gia?'none':'';
+  const u=dove(SELF);$('mc').innerHTML=u?`<a class="btn" ${apre(u)} style="background:#fff;color:#141b30">Parla di FrApp</a>`:ONLINE&&ENTRA?`<a class="btn" href="${ENTRA}" style="background:#fff;color:#141b30">Entra con Google</a>`:'';
+  $('pie').innerHTML=(ONLINE&&u?'<p style="margin-bottom:14px"><button id="esci">Esci</button></p>':'')+(gia&&!NATIVO?'<p style="margin-bottom:14px"><a href="#installa" style="color:inherit">Installa FrApp su un altro dispositivo</a></p>':'');
+}
+
+const $=i=>document.getElementById(i),low=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const shots=a=>a.x||(a.i?Array.from({length:a.i[1]-a.i[0]+1},(_,k)=>a.id+'-'+(a.i[0]+k)):[]);
+const icon=a=>a.g?`<span class="ic" style="background:${a.g[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${a.g[1]}</svg></span>`:`<span class="ic"><img src="ico/${a.id}.${a.sv?'svg':'webp'}" alt=""></span>`;
+
+$('tot').textContent=APPS.length;
+const ver=a=>a.mk?'Mk '+a.mk:'Mk non indicato';
+const dove=a=>chat[a.id]?'https://claude.ai/'+chat[a.id]:'',prog=a=>/^project/.test(chat[a.id]||'');
+const row=a=>`<div class="riga"><a class="app" href="#${a.id}">${icon(a)}<span><b>${a.n}</b><span>${a.s}</span><small>${ver(a)}${a.k?' · <i>Su autorizzazione</i>':''}</small></span></a><span class="due">${qui[a.id]?`<button class="btn go vai" data-avvia="${a.id}" aria-label="Apri ${a.n}">Apri</button>`:''}${dove(a)?`<a class="btn vai" ${apre(dove(a))} aria-label="Riprendi la chat di ${a.n}">Chat</a>`:''}</span></div>`;
+function list(){
+  const q=low($('q').value.trim());
+  $('tabs').innerHTML=['Tutte',...CAT].map((c,i)=>`<button data-c="${i-1}" aria-pressed="${i-1===cat}">${c}</button>`).join('');
+  const L=APPS.filter(a=>(cat<0||a.c===cat)&&(!q||low([a.n,a.s,a.d,...a.f].join(' ')).includes(q)));
+  $('list').innerHTML=L.length?CAT.map((c,i)=>{const l=L.filter(a=>a.c===i);return l.length?`<section><h2>${c}</h2><div class="grid">${l.map(row).join('')}</div></section>`:''}).join(''):'<p class="none">Nessuna app trovata. Prova con un’altra parola.</p>';
+}
+function setCat(c){cat=c;list();const b=document.querySelector('#tabs [aria-pressed=true]'),t=$('tabs');t.scrollLeft=b.offsetLeft-t.offsetLeft-60;const top=document.querySelector('.bar').offsetTop;if(scrollY>top)scrollTo(0,document.querySelector('.hero').offsetHeight)}
+// Installazione: tipo 'web' = sito vero, 'claude' = pagina dentro Claude, 'apk' = solo file Android
+const SELF={id:'installa',n:'FrApp',u:A+'CYvxT5daYwfrQPkHaDFKb4'},DOVE=['Android','iPhone','Computer'];
+let posto=/iPhone|iPad/.test(navigator.userAgent)?1:/Android/.test(navigator.userAgent)?0:2,desk=null;
+// Nella versione pubblica le pagine private su Claude si offrono solo al proprietario
+const chiusa=a=>ONLINE&&!chat.installa&&a.id!=='preghi'&&a.b&&a.b.every(b=>b[1].startsWith(A));
+function via(a){
+  if(a===SELF)return ONLINE?{u:'https://paleletribu.github.io/FrApp/',t:'web'}:{u:a.u,t:'claude'};
+  if(!a.b||chiusa(a))return null;const p=a.b.find(b=>b[0]==='Apri'),k=a.b.find(b=>/APK/.test(b[0]));
+  return{u:p&&p[1],k:k&&k[1],t:!p?'apk':p[1].startsWith(A)?'claude':'web'};
+}
+function passi(a,v){
+  const L=[],c=v.t==='claude',P=(...x)=>L.push(...x),conto=c?' Se serve, accedi con il tuo account Claude.':'';
+  if(posto===0){
+    if(v.k)P('Tocca «Scarica APK» e apri il file scaricato.','Se Android lo chiede, consenti l’installazione da questa fonte.');
+    else P('Tocca «Copia il link» e incollalo in Chrome.'+conto,'Tocca i tre puntini in alto.','Scegli «Aggiungi a schermata Home» oppure «Installa app».');
+  }else if(posto===1){
+    if(!v.u)return'<p>Questa app esiste solo per Android.</p>';
+    P('Tocca «Copia il link» e incollalo in Safari.'+conto,'Tocca Condividi, il quadrato con la freccia.','Scegli «Aggiungi alla schermata Home».');
+  }else{
+    if(!v.u)return'<p>Questa app esiste solo per Android.</p>';
+    if(c)P('Apri la pagina nell’app Claude del computer.','Apri il menu della pagina e scegli «Installa come app» (può essere scritto «Install as app»).','L’app compare tra i programmi, con la sua finestra.');
+    else P('Tocca «Copia il link» e incollalo in Chrome o Edge.','In Chrome: tre puntini, «Trasmetti, salva e condividi», «Installa pagina come app».','In Edge: tre puntini, «App», «Installa questo sito come app».');
+  }
+  return`<ol>${L.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+}
+function installa(a){
+  const v=via(a),E=$('ins');if(!v||!E)return;
+  const diretto=a===SELF&&posto===2&&desk,ora=a===SELF&&chiama&&posto!==1;
+  E.innerHTML=`<h2>${a===SELF?'Dove la vuoi?':'Mettila come app'}</h2><div class="tabs">${DOVE.map((d,i)=>`<button data-p="${i}" aria-pressed="${i===posto}">${d}</button>`).join('')}</div>
+  ${diretto?`<div class="acts"><button class="btn go" id="subito">${desk==='installed'?'Apri FrApp':'Installa sul computer'}</button></div>`:ora?'<div class="acts"><button class="btn go" id="ora">Installa adesso</button></div>':passi(a,v)}
+  <div class="acts">${posto===0&&v.k?`<a class="btn go" href="${v.k}" target="_blank" rel="noopener">Scarica APK</a>`:''}${v.u&&!diretto&&!ora?`<button class="btn" id="link">Copia il link</button>`:''}</div>
+  ${a===SELF&&!ONLINE&&posto!==1&&dove(SELF)?`<p class="sm">C’è anche il programma vero, ${posto===2?'FrApp.exe':'FrApp.apk'}, che apre le app già installate. <a ${apre(dove(SELF))} style="color:inherit">Scaricalo dalla chat di FrApp</a>.</p>`:''}${v.t==='claude'?'<p class="sm">Serve internet. Si apre solo a chi ha accesso alla pagina su Claude.</p>':''}<p class="sm" id="insmsg" role="status"></p>`;
+  if($('link'))$('link').onclick=async()=>{try{await navigator.clipboard.writeText(v.u);$('insmsg').textContent='Link copiato.'}catch{$('insmsg').textContent=v.u;getSelection().selectAllChildren($('insmsg'))}};
+  if($('subito'))$('subito').onclick=()=>D.install[desk==='installed'&&D.install.open?'open':'request']().then(r=>{if(r==='installed')desk=r;installa(a);$('insmsg').textContent={installed:'Installazione avviata.',cancelled:'Annullata.',opened:'',unavailable:'Da qui non si può: usa l’app Claude del computer.',failed:'Non è riuscita: riprova.'}[r]||''}).catch(()=>{$('insmsg').textContent='Non è riuscita: riprova.'});
+}
+let D=null,chiama=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();chiama=e;if(cur===SELF)installa(SELF)});
+addEventListener('appinstalled',()=>{chiama=null;gia=true;testa();if(cur===SELF)home()});
+document.addEventListener('click',e=>{if(e.target.id==='ora'&&chiama){const c=chiama;chiama=null;c.prompt();c.userChoice.finally(()=>installa(SELF))}});
+(async()=>{try{
+  D=await window.claude?.use?.('desktop');if(!D)return;
+  if(D.app){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#173a8f';x.fillRect(0,0,256,256);x.translate(128,128);x.scale(.87,.87);x.lineCap=x.lineJoin='round';x.strokeStyle='#fff';x.lineWidth=14;x.stroke(new Path2D('M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26'));x.strokeStyle='#ffc83d';x.lineWidth=19;x.stroke(new Path2D('M-36 76L0 -80L36 76M-23 30H23'));D.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{});gia=true;testa()}
+  const st=await D.install.state();if(st!=='unavailable'){desk=st;if(st==='installed'){gia=true;testa()}if(cur===SELF)installa(SELF)}
+}catch{}})();
+function detail(a){
+  if(a===SELF){$('det').innerHTML=`<p style="margin-top:14px"><button id="back">← Tutte le app</button></p><img src="ico/frapp.svg" alt="Icona di FrApp" width="112" height="112" style="display:block;margin-top:18px"><h1 style="margin-top:18px">Installa FrApp</h1><p style="margin-top:8px">Avrai l’icona sul telefono o sul computer, come un’app vera.</p><section class="ins" id="ins" style="border:0;padding-bottom:0"></section>${gia?'':'<div class="acts"><button class="btn" id="fatto">L’ho già installata</button></div>'}`;if($('fatto'))$('fatto').onclick=()=>{gia=true;try{localStorage.frappInstallata='1'}catch{}testa();home()};$('back').onclick=home;installa(a);return}
+  const S=shots(a);
+  $('det').innerHTML=`<p style="margin-top:14px"><button id="back">← Tutte le app</button></p><div class="top">${icon(a)}<div><h1>${a.n}</h1><p>${CAT[a.c]}</p><p><b>Versione: <span id="ver">${ver(a)}</span></b></p></div></div>
+  ${qui[a.id]?`<div class="acts"><button class="btn go" data-avvia="${a.id}">Apri l’app installata</button></div>`:''}${dove(a)?`<div class="acts"><a class="btn ${qui[a.id]?'':'go'}" ${apre(dove(a))}>${prog(a)?'Apri il progetto':'Riprendi la chat'}</a></div>`:ONLINE?'':'<p class="nota">Non ho trovato la chat di questa app.</p>'}
+  ${a.k&&ONLINE&&!chat.installa?`<div class="nota" id="ask"><h2>Serve l’autorizzazione</h2><p>Questa app contiene ${a.k}. Per scaricarla o usarla chiedi prima a Fra Paolo.</p>${RICHIESTE?modulo:`<p id="msg" class="msg">${msg(a)}</p><div class="acts"><button class="btn go" id="copy">Copia il messaggio</button></div>`}</div>`:a.b&&!chiusa(a)?`<div class="acts">${a.b.map((b,i)=>`<a class="btn ${i||dove(a)?'':'go'}" href="${b[1]}" target="_blank" rel="noopener">${qui[a.id]&&b[0]==='Apri'?'Apri nel browser':b[0]}</a>`).join('')}</div>`:a.k?`<p class="nota">Per gli altri è su autorizzazione: contiene ${a.k}.</p>`:'<p class="nota">Non è ancora online: il file si trova da Fra Paolo.</p>'}
+  ${S.length?`<div class="shots">${S.map((s,i)=>`<button data-s="${i}" class="${a.id==='ruota'?'l':''}" aria-label="Ingrandisci lo screenshot ${i+1} di ${S.length}"><img src="img/${s}.webp" alt="Schermata ${i+1} di ${a.n}"></button>`).join('')}</div><p class="sm">Nomi, dati e cifre negli screenshot sono di esempio.</p>`:'<p class="nota">Screenshot non ancora disponibili.</p>'}
+  <div class="txt"><section><h2>Che cosa fa</h2><p>${a.d}</p></section><section><h2>Funzioni</h2><ul>${a.f.map(f=>`<li>${f}</li>`).join('')}</ul></section></div>${via(a)?'<section class="ins" id="ins"></section>':''}`;
+  installa(a);
+  $('back').onclick=home;
+  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Copiato'}catch{getSelection().selectAllChildren($('msg'))}};
+  if($('rich'))$('rich').onsubmit=e=>chiedi(e,a);
+}
+// Accesso (solo versione pubblica): lo script Google risponde con le chat soltanto al proprietario. Qui non c'è nessun dato privato.
+const ENTRA='https://script.google.com/macros/s/AKfycbwGRBe1CMuxYbPkOf3jde97IEVKhobqljDAjGZcAC3IAD7sh5xef0EGtxHbAPR36W6y0w/exec';
+function chatSalvate(){
+  const pulite=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>/^\w+$/.test(k)&&/^(chat|project)\/[\w-]+$/.test(v)));
+  const m=/^#entra-([\w-]+)$/.exec(location.hash);
+  if(m){history.replaceState(null,'',location.pathname);try{const o=pulite(JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))));if(o.installa){localStorage.frappChats=JSON.stringify(o);return o}}catch{}}
+  try{return pulite(JSON.parse(localStorage.frappChats||'{}'))}catch{return{}}
+}
+document.addEventListener('click',e=>{if(e.target.id==='esci'){try{localStorage.removeItem('frappChats')}catch{}chat={};if(cur&&cur!==SELF)detail(cur);list();testa()}});
+const ONLINE=/\.github\.io$|^localhost$/.test(location.hostname);
+// Il bot sta nello script di Biblessia: qui c'è solo il suo indirizzo pubblico, nessuna chiave.
+const RICHIESTE=false; // diventa true quando lo script di Biblessia riceve le richieste
+const BOT='https://script.google.com/macros/s/AKfycbzMwaCcMf0mxYn-QSQugUIj6GGr3hWFakQFK0gqvA4lkyweCWO0MrBU7epRTpowhbNFCw/exec';
+const modulo=`<form id="rich"><label for="rn">Il tuo nome</label><input id="rn" required minlength="2" maxlength="40" autocomplete="name">
+<label for="rc">Dove ti rispondo (telefono o mail)</label><input id="rc" required minlength="5" maxlength="80">
+<label for="rm">A cosa ti serve (se vuoi)</label><textarea id="rm" maxlength="300" rows="2"></textarea>
+<div class="acts"><button class="btn go" id="invia">Chiedi l’autorizzazione</button></div><p class="sm">La richiesta arriva a Fra Paolo su Telegram. Qui non resta salvato niente.</p><p id="esito" role="status"></p></form>`;
+async function chiedi(e,a){
+  e.preventDefault();const b=$('invia'),o=$('esito');b.disabled=true;b.textContent='Invio…';o.textContent='';
+  try{const r=await(await fetch(BOT,{method:'POST',body:JSON.stringify({a:'chiediapp',app:a.n,mk:a.mk||'',n:$('rn').value,come:$('rc').value,msg:$('rm').value})})).json();
+    if(!r.ok)throw new Error(/sconosciut|non trovat|mancante/i.test(r.error||'')?'il servizio non è ancora attivo':r.error);
+    $('rich').innerHTML='<p><b>Richiesta inviata.</b> Fra Paolo ti risponderà al recapito che hai lasciato.</p>';
+  }catch(x){b.disabled=false;b.textContent='Riprova';o.textContent='Non inviata: '+(x instanceof TypeError||x instanceof SyntaxError?'controlla la connessione':x.message)+'.'}
+}
+const msg=a=>`Ciao Fra Paolo, vorrei scaricare l’app «${a.n}» (${ver(a)}). Mi dai l’autorizzazione?`;
+let inside=false;
+function home(){if(inside)history.back();else location.hash=''}
+function route(){
+  if($('dlg').open)$('dlg').close();
+  const a=[SELF,...APPS].find(x=>'#'+x.id===location.hash);
+  if(a&&!cur)y=scrollY;
+  $('home').hidden=!!a;$('det').hidden=!a;
+  if(a){detail(a);scrollTo(0,0)}else if(cur){inside=false;scrollTo(0,y)}
+  cur=a||null;
+}
+try{if(localStorage.frappInstallata)gia=true}catch{}
+if(NATIVO||matchMedia('(display-mode:standalone),(display-mode:window-controls-overlay),(display-mode:minimal-ui)').matches)gia=true;
+if(ONLINE){chat=chatSalvate();const l=(r,h)=>document.head.append(Object.assign(document.createElement('link'),{rel:r,href:h}));l('manifest','manifest.webmanifest');l('icon','ico/frapp.svg');l('apple-touch-icon','icona-192.png')}
+testa();
+list();route();cercaApp();
+// Versioni: prima versioni.json (aggiornato ogni sera), poi, sul sito, il numero vero di ogni app su GitHub.
+const mark=n=>n<=85?''+n:'⎊'+Math.floor((n-1)/85)+'.'+((n-1)%85+1);
+const metti=(id,v)=>{const a=APPS.find(x=>x.id===id);if(!a||!v||a.mk===v)return;a.mk=v;if(cur===a){const e=$('ver');if(e)e.textContent=ver(a)}else if(!cur)list()};
+const RAW='https://raw.githubusercontent.com/paleletribu/',VIVE=[
+['tombola','Tombola/main/versione.json',t=>JSON.parse(t).mk.replace(/^Mk /,'')],
+['biblessia','Biblessia/main/versione.json',t=>mark(JSON.parse(t).mk)],['frauto','FrAuto/main/version.json',t=>JSON.parse(t).mk.replace(/^Mk /,'')],
+['opere','FCIM/main/docs/index.html'],['watchp','mywatch/main/docs/index.html'],['contasoldi','ContaSoldi/main/index.html'],['laserbrio','laserbrio/main/index.html'],
+['rendi','Rendi_onLine/main/index.html',t=>mark(+/mark (\d+)/.exec(t)[1])],['preghi','Preghi/main/index.html',t=>/MKB="Mk (⎊?[\d.]+)/.exec(t)[1]]];
+(async()=>{
+  // chat.json esiste solo nella FrApp privata dentro Claude: non va mai copiato su GitHub.
+  if(!ONLINE)try{chat=await(await fetch('chat.json')).json();if(cur)detail(cur);else list();testa()}catch{}
+  try{const v=await(await fetch('versioni.json',{cache:'no-cache'})).json();for(const k in v.app)metti(k,String(v.app[k]))}catch{}
+  for(const[id,u,f]of VIVE)try{const r=await fetch(RAW+u);if(r.ok)metti(id,(f||(t=>/CxAdGeM_Fp[^<]{0,30}Mk (⎊?[\d.]+)/.exec(t)[1]))(await r.text()))}catch{}
+})();
+addEventListener('hashchange',route);
+addEventListener('click',e=>{
+  if(e.target.closest('a[href^="#"]'))inside=true;
+  const po=e.target.closest('[data-p]');if(po&&cur){posto=+po.dataset.p;installa(cur)}
+  const c=e.target.closest('[data-c]');if(c)setCat(+c.dataset.c);
+  const s=e.target.closest('[data-s]');if(s&&cur){$('big').innerHTML=shots(cur).map(n=>`<div><img src="img/${n}.webp" alt=""></div>`).join('');$('dlg').showModal();$('big').scrollLeft=$('big').clientWidth*s.dataset.s}
+});
+$('q').oninput=list;$('x').onclick=()=>$('dlg').close();
+addEventListener('keydown',e=>{if($('dlg').open&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();$('big').scrollBy({left:(e.key==='ArrowRight'?1:-1)*$('big').clientWidth})}});
+// swipe: nell'elenco cambia categoria, nella scheda passa all'app accanto
+let t=null;
+addEventListener('touchstart',e=>{t=e.touches.length===1&&!$('dlg').open&&!e.target.closest('.tabs,.shots,input')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+addEventListener('touchend',e=>{if(!t)return;const p=e.changedTouches[0],dx=p.clientX-t[0],dy=p.clientY-t[1];t=null;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;const k=dx<0?1:-1;
+  if(cur===SELF)return;
+  if(cur){const a=APPS[APPS.indexOf(cur)+k];if(a){history.replaceState(null,'','#'+a.id);route()}}
+  else{const n=cat+k;if(n>=-1&&n<CAT.length)setCat(n)}},{passive:true});
+}
+</script></body></html>
