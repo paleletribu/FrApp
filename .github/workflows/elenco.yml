@@ -1,0 +1,21 @@
+# Rigenera file.txt (Mk e impronta di ogni file) a ogni modifica: serve al pulsante Aggiorna di exe e APK.
+name: elenco
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: elenco
+jobs:
+  elenco:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: |
+          ./elenco.sh
+          git diff --quiet file.txt && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Aggiorna file.txt" file.txt
+          git push
