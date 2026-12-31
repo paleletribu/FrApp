@@ -73,7 +73,7 @@ footer{text-align:center;padding:22px;border-top:1px solid var(--line);color:var
 </style>
 <main id="det" class="w" hidden></main>
 <dialog id="dlg" aria-label="Screenshot"><button id="x">Chiudi</button><div id="big"></div></dialog>
-<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 30</span></footer>
+<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 31</span></footer>
 <script>
 {
 const CAT=['Preghiera e lettura','Oratorio','Casa e conti','Costruire e misurare','Telefono e PC'];
@@ -127,12 +127,16 @@ function abbina(e){
   const q={};for(const a of APPS)if(mie[a.id]!==undefined&&(!mie[a.id]||e.includes(mie[a.id]))){if(mie[a.id])q[a.id]=mie[a.id]}else for(const n of[a.n,...(ALT[a.id]||[])])if(m[liscio(n)]){q[a.id]=m[liscio(n)];break}
   const f=JSON.stringify(q);if(f===firma)return false;firma=f;qui=q;return true;
 }
+// I programmi nuovi (Mk 31+) rispondono da soli a frappNomi, senza fermare la pagina.
+const CHIEDI=TEL?TEL.chiedi&&(()=>TEL.chiedi()):window.frappChiedi;
+function mostraApp(){list();if(cur&&cur!==SELF)detail(cur)}
+window.frappNomi=t=>{try{const e=JSON.parse(t);letto=Date.now();try{localStorage.frappNomi=t}catch{}if(abbina(e))mostraApp()}catch{}};
 async function leggiApp(){letto=Date.now();const t=TEL?TEL.elenco():await window.frappElenco(),e=JSON.parse(t);try{localStorage.frappNomi=t}catch{}return e}
 async function cercaApp(ora){
   if(!NATIVO)return;
-  try{if(ora===true&&nomi.length?abbina(nomi):abbina(await leggiApp())){list();if(cur&&cur!==SELF)detail(cur)}}catch{}
+  try{if(ora===true&&nomi.length){if(abbina(nomi))mostraApp()}else if(CHIEDI)CHIEDI();else if(abbina(await leggiApp()))mostraApp()}catch{}
 }
-async function avviaApp(n){if(!letto)await leggiApp();TEL?TEL.avvia(n):window.frappAvvia(n)}
+async function avviaApp(n){if(!letto&&!CHIEDI)await leggiApp();TEL?TEL.avvia(n):window.frappAvvia(n)}
 window.cercaApp=cercaApp; // richiamata dal programma quando le app installate cambiano
 if(NATIVO)try{abbina(JSON.parse(localStorage.frappNomi||'[]'))}catch{}
 // Scelta a mano dell'app installata, ricordata su questo dispositivo
@@ -152,7 +156,8 @@ document.addEventListener('click',e=>{
   if(e.target.id==='elin'&&cur){const h=scrollY;detail(cur);scrollTo(0,h)}
 },true);
 document.addEventListener('click',e=>{if(e.target.id==='scegli'&&cur)scegli(cur)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&letto&&Date.now()-letto>20000)setTimeout(cercaApp,400)});
+// Con i programmi vecchi la lettura ferma la pagina per un attimo: si fa quando FrApp va in secondo piano.
+document.addEventListener('visibilitychange',()=>{if(CHIEDI?!document.hidden&&Date.now()-letto>20000:document.hidden&&Date.now()-letto>6e4)cercaApp()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-avvia]');if(b&&qui[b.dataset.avvia])avviaApp(qui[b.dataset.avvia]).catch(()=>{})});
 // Aggiornamento da GitHub: programmi veri (scaricano i file) e sito pubblico (ricarica)
 const FILE='https://raw.githubusercontent.com/paleletribu/FrApp/main/file.txt',peso=m=>{const x=/^⎊(\d+)\.(\d+)$/.exec(m||'');return x?x[1]*85+ +x[2]:+m||0};
@@ -346,10 +351,11 @@ function route(){
 }
 try{if(localStorage.frappInstallata)gia=true}catch{}
 if(NATIVO||matchMedia('(display-mode:standalone),(display-mode:window-controls-overlay),(display-mode:minimal-ui)').matches)gia=true;
+let MKV={};try{MKV=JSON.parse(localStorage.frappMk||'{}')||{};for(const a of APPS){const v=MKV.app?.[a.id];if(v)a.mk=v}}catch{MKV={}}
 if(ONLINE){chat=chatSalvate();const l=(r,h)=>document.head.append(Object.assign(document.createElement('link'),{rel:r,href:h}));l('manifest','manifest.webmanifest');l('icon','ico/frapp.svg');l('apple-touch-icon','icona-192.png')}
 testa();
 list();route();$('agg').hidden=!NATIVO&&!ONLINE;
-setTimeout(cercaApp,900);setTimeout(controlla,1500);
+if(CHIEDI||!nomi.length)setTimeout(cercaApp,CHIEDI?300:900);setTimeout(controlla,1500);
 // Versioni: prima versioni.json (aggiornato ogni sera), poi, sul sito, il numero vero di ogni app su GitHub.
 const mark=n=>n<=85?''+n:'⎊'+Math.floor((n-1)/85)+'.'+((n-1)%85+1);
 const metti=(id,v)=>{const a=APPS.find(x=>x.id===id);if(!a||!v||a.mk===v)return;a.mk=v;if(cur===a){const e=$('ver');if(e)e.textContent=ver(a)}else if(!cur){clearTimeout(metti.t);metti.t=setTimeout(list,30)}};
@@ -360,9 +366,11 @@ const RAW='https://raw.githubusercontent.com/paleletribu/',VIVE=[
 ['rendi','Rendi_onLine/main/index.html',t=>mark(+/mark (\d+)/.exec(t)[1])],['preghi','Preghi/main/index.html',t=>/MKB="Mk (⎊?[\d.]+)/.exec(t)[1]]];
 (async()=>{
   // chat.json esiste solo nella FrApp privata dentro Claude: non va mai copiato su GitHub.
-  if(!ONLINE)try{chat=await(await fetch('chat.json')).json();if(cur)detail(cur);else list();testa()}catch{}
-  try{const v=await(await fetch('versioni.json',{cache:'no-cache'})).json();for(const k in v.app)metti(k,String(v.app[k]))}catch{}
-  let v={};try{v=JSON.parse(localStorage.frappMk||'{}');for(const k in v.app)metti(k,v.app[k])}catch{}
+  const v=MKV,prendi=f=>fetch(f,{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);
+  const[c,m]=await Promise.all([ONLINE?null:prendi('chat.json'),prendi('versioni.json')]);
+  if(c)chat=c;
+  for(const k in m?.app){const a=APPS.find(x=>x.id===k),n=String(m.app[k]);if(a&&(!v.app?.[k]||peso(n)>peso(a.mk)))a.mk=n}
+  if(cur)detail(cur);list();testa();
   if(Date.now()-(v.t||0)<216e5)return;
   await new Promise(r=>setTimeout(r,3000));
   const app={};
