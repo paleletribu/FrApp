@@ -50,7 +50,7 @@ select{flex:1;background:#1d2127;color:#e8ebef;border:1px solid #4a525c;border-r
   <div id="ctrls"></div>
   <div id="note">Rilievo del terreno ricavato dalla mappa altimetrica (zero = quota del giardino, circa 188,7 m); la parte alta è in scala con la mappa (circa 15 px/m). Altezze di cordolo, siepe e alberi stimate dalle foto. Le modifiche si salvano da sole; puoi anche salvare versioni con nome. Trascina per ruotare, pizzica/rotella per zoom, due dita o tasto destro per spostare.</div>
 </details>
-<div id="foot">CxAdGeM_Fp · Mk 9</div>
+<div id="foot">CxAdGeM_Fp · Mk 11</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -653,6 +653,7 @@ const views={
   profilo:{t:[pm[0]-4,0,pm[1]+2],th:.93,ph:1.18,rad:130}
 };
 function setView(n){const v=views[n];tgt.set(v.t[0],v.t[1]+H(v.t[0],v.t[2]),v.t[2]);th=v.th;ph=v.ph;rad=v.rad;upd()}
+function setEye(x,z,hx,hz){rad=10;ph=1.5;th=Math.atan2(-hx,-hz);const k=rad*Math.sin(ph);tgt.set(x+hx*k,H(x,z)+1.6-rad*Math.cos(ph),z+hz*k);upd()}
 function upd(){
   ph=Math.max(.05,Math.min(1.56,ph));rad=Math.max(3,Math.min(450,rad));
   cam.position.set(tgt.x+rad*Math.sin(ph)*Math.sin(th),tgt.y+rad*Math.cos(ph),tgt.z+rad*Math.sin(ph)*Math.cos(th));
@@ -843,11 +844,13 @@ async function initStore(){
   const qd=document.createElement('div');qd.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px';
   const bMap=document.createElement('button');bMap.textContent='Indica sulla mappa da dove';bMap.style.marginBottom='6px';
   const bSend=document.createElement('button');bSend.textContent='Invia';bSend.disabled=true;
+  const bUpd=document.createElement('button');bUpd.textContent='Aggiorna rendering';bUpd.style.cssText='background:#2f6fd0;border-color:#6b9bec;margin-left:6px';
+  const lastR=document.createElement('div');lastR.style.cssText='font-size:12px;color:#97a0ab;margin:6px 0';
   const bar=document.createElement('div');bar.style.cssText='height:10px;background:#1d2127;border:1px solid #4a525c;border-radius:6px;overflow:hidden;margin:8px 0 4px;display:none';
   const fill=document.createElement('div');fill.style.cssText='height:100%;width:0;background:#2f6fd0;transition:width .25s';bar.append(fill);
   const st=document.createElement('div');st.style.cssText='font-size:12px;color:#97a0ab;margin:4px 0';
   const ls=document.createElement('div');ls.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:4px';
-  box.append(t,row,nt,qd,bMap,document.createElement('br'),bSend,bar,st,ls);
+  box.append(t,row,nt,qd,bMap,document.createElement('br'),bSend,bUpd,bar,st,lastR,ls);
   let assets=null,ref=null,items=[],q=[],busy=false,loc=null;
   const KU=927/1159,U0=285;
   const say=x=>{st.textContent=x};
@@ -859,7 +862,7 @@ async function initStore(){
       r.onclick=()=>{if(busy)return;URL.revokeObjectURL(x.url);q.splice(k,1);drawQ()};w.append(r);qd.append(w)});
     bSend.textContent='Invia'+(q.length?' ('+q.length+')':'');bSend.disabled=!q.length||busy;
   }
-  function drawSent(){ls.textContent='';items.slice(-12).forEach(it=>{const i=thumb('/_blob/'+it.id);i.title=it.note||'';ls.append(i)})}
+  function drawSent(){ls.textContent='';items.slice(-12).forEach(it=>{const i=thumb('/_blob/'+it.id);i.title=it.note||'';if(it.pos){i.style.cursor='pointer';i.title=(it.note||'')+' (tocca per vedere dal punto di scatto)';i.onclick=()=>setEye(it.pos.x,it.pos.z,it.pos.hx,it.pos.hz)}ls.append(i)})}
   function shrink(src){return new Promise((ok,ko)=>{
     const k0=src.videoWidth?src:null;
     const draw=(el,w,h)=>{const k=Math.min(1,1800/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
@@ -920,8 +923,12 @@ async function initStore(){
     const br=document.createElement('button');br.textContent='Rifai';
     const bo=document.createElement('button');bo.textContent='Conferma';bo.disabled=true;
     const bx=document.createElement('button');bx.textContent='Annulla';
-    bt.append(bz,br,bo,bx);ov.append(hd,sc,bt);document.body.append(ov);
-    const im=new Image();let pa=null,pb=null,zoom=1;
+    const bg=document.createElement('button');bg.textContent='Usa il GPS';
+    const bk=document.createElement('button');bk.textContent='Calibra GPS qui';
+    const bc=document.createElement('button');bc.textContent='Bussola (direzione)';
+    const gs=document.createElement('div');gs.style.cssText='width:100%;font-size:12px;color:#97a0ab';
+    bt.append(bg,bk,bc,bz,br,bo,bx,gs);ov.append(hd,sc,bt);document.body.append(ov);
+    const im=new Image();let pa=null,pb=null,zoom=1,gps=null;
     const lab=[['Rotonda',780,720],['Trullo',285,1135],['Terrazza',690,1470],['Casa',640,1755],['Parcheggio',360,1700]];
     const msg=()=>{hd.textContent=!pa?'1) Tocca il punto della mappa dove ti trovavi.':!pb?'2) Tocca un punto verso cui guardavi (la direzione).':'Posizione e direzione indicate. Conferma, oppure Rifai.'};
     function draw(){
@@ -946,14 +953,53 @@ async function initStore(){
     bo.onclick=()=>{
       const A=px2s(pa.x/KU,U0+pa.y/KU),B=px2s(pb.x/KU,U0+pb.y/KU);
       const dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz)||1;
-      loc={x:A[0],z:A[1],hx:dx/L,hz:dz/L,px:[Math.round(pa.x/KU),Math.round(U0+pa.y/KU)]};
+      loc={x:A[0],z:A[1],hx:dx/L,hz:dz/L,px:[Math.round(pa.x/KU),Math.round(U0+pa.y/KU)]};if(gps)loc.gps=gps;
       bMap.textContent='✓ Posizione indicata (cambia)';ov.remove();
+    };
+    /* GPS: lo scarto dalla rotazione della mappa è noto (registrazione con la mappa delle quote); basta un punto di calibrazione */
+    const AU=.12786,AV=.39804,PXM=6.17;
+    const enOf=(dx,dz)=>{const du=UPS*(dx*UPX+dz*UPZ),dv=UPS*(dx*UPY+dz*UPW);return[(AU*du-AV*dv)/PXM,-(AV*du+AU*dv)/PXM]};
+    const eA=enOf(1,0),eB=enOf(0,1),det=eA[0]*eB[1]-eB[0]*eA[1];
+    const sceneOf=(e,n)=>[(e*eB[1]-eB[0]*n)/det,(eA[0]*n-e*eA[1])/det];
+    let cal=null;try{cal=JSON.parse(localStorage.getItem('g3d_cal'))}catch(e){}
+    const canvasOf=(x,z)=>{const q=s2px(x,z);return{x:q[0]*KU,y:(q[1]-U0)*KU}};
+    const getGps=()=>new Promise((ok,ko)=>{if(!navigator.geolocation){ko(new Error('nogps'));return}
+      navigator.geolocation.getCurrentPosition(r=>ok(r.coords),e=>ko(e),{enableHighAccuracy:true,timeout:15000,maximumAge:0})});
+    const gsay=t=>{gs.textContent=t};
+    bg.onclick=async()=>{
+      if(!cal){gsay('Prima calibra: tocca sulla mappa dove ti trovi adesso e premi "Calibra GPS qui".');return}
+      gsay('Cerco la posizione…');
+      try{const c=await getGps(),mlat=111320,mlon=111320*Math.cos(c.latitude*Math.PI/180);
+        const s2=sceneOf((c.longitude-cal.lon)*mlon,(c.latitude-cal.lat)*mlat),x=cal.x+s2[0],z=cal.z+s2[1],cp=canvasOf(x,z);
+        pa={x:cp.x,y:cp.y};pb=null;gps={lat:c.latitude,lon:c.longitude,acc:Math.round(c.accuracy)};draw();gsay('Posizione trovata (precisione circa '+Math.round(c.accuracy)+' m). Ora indica la direzione.')}
+      catch(e){gsay('GPS non disponibile qui. Indica il punto a mano sulla mappa.')}
+    };
+    bk.onclick=async()=>{
+      if(!pa){gsay('Tocca prima sulla mappa il punto esatto dove ti trovi, poi premi Calibra.');return}
+      gsay('Leggo il GPS…');
+      try{const c=await getGps(),A=px2s(pa.x/KU,U0+pa.y/KU);
+        cal={lat:c.latitude,lon:c.longitude,x:A[0],z:A[1]};try{localStorage.setItem('g3d_cal',JSON.stringify(cal))}catch(e){}
+        gsay('GPS calibrato su questo punto (precisione circa '+Math.round(c.accuracy)+' m). Meglio farlo fermo, all\'aperto.')}
+      catch(e){gsay('GPS non disponibile qui.')}
+    };
+    const getHeading=()=>new Promise((ok,ko)=>{
+      let done=false;const fin=(f,v)=>{if(done)return;done=true;window.removeEventListener('deviceorientationabsolute',h,true);window.removeEventListener('deviceorientation',h,true);f(v)};
+      function h(e){let a=null;if(typeof e.webkitCompassHeading==='number')a=e.webkitCompassHeading;else if(e.alpha!==null&&(e.absolute||e.type==='deviceorientationabsolute'))a=(360-e.alpha)%360;if(a!==null)fin(ok,a)}
+      const go=()=>{window.addEventListener('deviceorientationabsolute',h,true);window.addEventListener('deviceorientation',h,true);setTimeout(()=>fin(ko,new Error('t')),3000)};
+      if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){DeviceOrientationEvent.requestPermission().then(r=>r==='granted'?go():ko(new Error('p'))).catch(ko)}else go();
+    });
+    bc.onclick=async()=>{
+      if(!pa){gsay('Indica prima dove ti trovi.');return}
+      gsay('Punta il telefono nella direzione della foto e tienilo fermo…');
+      try{const hd=await getHeading(),r=hd*Math.PI/180,d=sceneOf(Math.sin(r),Math.cos(r)),L=Math.hypot(d[0],d[1]);
+        const A=px2s(pa.x/KU,U0+pa.y/KU),q=canvasOf(A[0]+d[0]/L*25,A[1]+d[1]/L*25);pb={x:q.x,y:q.y};draw();gsay('Direzione presa dalla bussola: '+Math.round(hd)+'° (Nord=0).')}
+      catch(e){gsay('Bussola non disponibile qui. Tocca un punto verso cui guardavi.')}
     };
     msg();
   }
   bMap.onclick=pickLoc;
   /* invio con barra */
-  bSend.onclick=async()=>{
+  async function sendAll(){
     if(!assets||!ref){say('Invio non disponibile in questa vista.');return}
     if(!q.length||busy)return;
     busy=true;bSend.disabled=true;bar.style.display='block';fill.style.width='0';
@@ -970,12 +1016,32 @@ async function initStore(){
       nt.value='';loc=null;bMap.textContent='Indica sulla mappa da dove';drawSent();say('Inviate '+n+' foto. Ora scrivimi in chat che le hai mandate.');
     }catch(e){say('Invio interrotto dopo '+n+' di '+tot+': '+((e&&e.message)||'riprova')+'. Quelle rimaste sono ancora in lista.')}
     busy=false;drawQ();setTimeout(()=>{if(!busy)bar.style.display='none'},1800);
+  }
+  bSend.onclick=sendAll;
+  const TID='trig_01F6CZseJxTGfSsuyHxDAsKA',SV='Claude Code Remote';
+  bUpd.onclick=async()=>{
+    if(busy)return;
+    if(!assets||!ref){say('Non disponibile in questa vista.');return}
+    if(q.length){await sendAll();if(q.length)return}
+    if(!items.length){say('Manda prima almeno una foto.');return}
+    bUpd.disabled=true;
+    try{
+      await ref.set({items:items,req:{t:Date.now(),n:items.length}});
+      const mcp=await window.claude.use('mcp');
+      if(!mcp){say('Collegamento a Claude non disponibile qui. Le foto sono inviate: scrivimi "aggiorna rendering" in chat.');bUpd.disabled=false;return}
+      const forms=[()=>mcp.callTool(SV,'fire_trigger',{trigger_id:TID}),()=>mcp.callTool({server:SV,tool:'fire_trigger',input:{trigger_id:TID}}),async()=>{const sv=await mcp.server(SV);return sv.fire_trigger({trigger_id:TID})}];
+      let ok=false,err=null;
+      for(const f of forms){try{await f();ok=true;break}catch(e){err=e}}
+      if(!ok)throw err||new Error('fire');
+      say('Richiesta inviata a Claude: sta guardando le foto e aggiornando il modello. Servono alcuni minuti; l\'app si ricarica da sola quando è pronto.');
+    }catch(e){say('Non sono riuscito ad avvisare Claude ('+((e&&e.message)||'errore')+'). Le foto sono inviate: scrivimi "aggiorna rendering" in chat.')}
+    bUpd.disabled=false;
   };
   (async()=>{
     try{
       assets=await window.claude.use('assets');const db=await window.claude.use('db'),us=await window.claude.use('user');
       const uid=us&&us.id?await us.id():null;
-      if(db&&uid){ref=db.doc('data/users/'+uid+'/photos');const x=await ref.get();if(x.exists&&x.data().items){items=x.data().items;drawSent();refreshMarkers()}}
+      if(db&&uid){try{const rd=await db.doc('data/users/'+uid+'/render').get();if(rd.exists&&rd.data().mk){const d=rd.data();lastR.textContent='Ultimo aggiornamento di Claude: '+d.mk+(d.note?' — '+d.note:'')}}catch(e){}ref=db.doc('data/users/'+uid+'/photos');const x=await ref.get();if(x.exists&&x.data().items){items=x.data().items;drawSent();refreshMarkers()}}
     }catch(e){}
     if(!assets||!ref){box.style.display='none'}
   })();
@@ -984,7 +1050,7 @@ async function initStore(){
 /* ---------- avvio ---------- */
 function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 window.addEventListener('resize',resize);new ResizeObserver(resize).observe(wrap);
-rebuild();env();resize();setView(location.hash.slice(1)&&views[location.hash.slice(1)]?location.hash.slice(1):'strada');initStore();
+rebuild();env();resize();(function(){const h=location.hash.slice(1);if(h.indexOf('eye=')===0){const a=h.slice(4).split(',').map(Number);if(a.length>=4&&a.every(isFinite)){setEye(a[0],a[1],a[2],a[3]);return}}setView(views[h]?h:'strada')})();initStore();
 (function loop(){requestAnimationFrame(loop);renderer.render(scene,cam)})();
 })();
 </script>
