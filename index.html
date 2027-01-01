@@ -73,7 +73,7 @@ footer{text-align:center;padding:22px;border-top:1px solid var(--line);color:var
 </style>
 <main id="det" class="w" hidden></main>
 <dialog id="dlg" aria-label="Screenshot"><button id="x">Chiudi</button><div id="big"></div></dialog>
-<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 31</span></footer>
+<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 32</span></footer>
 <script>
 {
 const CAT=['Preghiera e lettura','Oratorio','Casa e conti','Costruire e misurare','Telefono e PC'];
@@ -113,6 +113,9 @@ const APPS=[
 {id:'leggichat',n:'Leggi Chat',c:4,s:'Legge ad alta voce le chat lunghe',d:'Con una chat di WhatsApp aperta, legge i messaggi sullo schermo e lo fa scorrere da sola.',f:['App Android','Prototipo ancora da provare'],e:1,g:['#1b7f5c','<path d="M4 4h16v12H10l-5 5v-5H4zM9 9v3M12 7.500v5M15 9v3"/>']},
 {id:'mx06',mk:'5',n:'Stampa MX06',c:4,s:'Stampa al volo sulla stampantina',d:'Manda testi e immagini alla stampante termica Bluetooth MX06, senza l’app del produttore.',f:['Da telefono e da PC'],e:1,g:['#5a4a9c','<path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z"/>']}
 ];
+// Dall'8 dicembre all'Epifania il logo e l'icona sono natalizi
+const oggi=new Date(),NATALE=(oggi.getMonth()===11&&oggi.getDate()>=8)||(oggi.getMonth()===0&&oggi.getDate()<=6),ICONA=NATALE?'ico/frapp-natale.svg':'ico/frapp.svg';
+if(NATALE)for(const e of document.querySelectorAll('.logo svg,#mia .cima svg')){e.setAttribute('viewBox','-128 -116 256 204');e.innerHTML=`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26" stroke="#fff" stroke-width="14"/><path d="M-36 76L0 -66L36 76M-24 30H24" stroke="#2fb457" stroke-width="20"/></g><circle cx="-9" cy="-30" r="6" fill="#ff4d4d"/><circle cx="9" cy="-30" r="6" fill="#ff4d4d"/><circle cx="-19" cy="8" r="6" fill="#ffc83d"/><circle cx="19" cy="8" r="6" fill="#ffc83d"/><circle cx="0" cy="30" r="6" fill="#fff"/><circle cx="-31" cy="56" r="6" fill="#ff4d4d"/><circle cx="31" cy="56" r="6" fill="#ff4d4d"/><path d="M0.0 -113.0L6.5 -96.9L23.8 -95.7L10.5 -84.6L14.7 -67.8L0.0 -77.0L-14.7 -67.8L-10.5 -84.6L-23.8 -95.7L-6.5 -96.9Z" fill="#ffc83d" stroke="#ffc83d" stroke-width="4" stroke-linejoin="round"/>`}
 let chat={},cat=-1,y=0,cur=null,gia=false;
 // I link claude:// sono bloccati dentro gli artifact: le chat usano il link normale
 const apre=u=>`href="${u}" target="_blank" rel="noopener"`;
@@ -298,12 +301,12 @@ addEventListener('appinstalled',()=>{chiama=null;gia=true;testa();if(cur===SELF)
 document.addEventListener('click',e=>{if(e.target.id==='ora'&&chiama){const c=chiama;chiama=null;c.prompt();c.userChoice.finally(()=>installa(SELF))}});
 (async()=>{try{
   D=await window.claude?.use?.('desktop');if(!D)return;
-  if(D.app){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#173a8f';x.fillRect(0,0,256,256);x.translate(128,128);x.scale(.87,.87);x.lineCap=x.lineJoin='round';x.strokeStyle='#fff';x.lineWidth=14;x.stroke(new Path2D('M-106 78V-6Q-106 -40 -84 -40M-120 12H-84 M-62 78V-58M-62 -26Q-60 -56 -38 -56 M106 78V-6Q106 -40 95 -40Q84 -40 84 -14Q84 12 95 12H106 M62 78V-58M62 -26Q61 -56 50 -56Q38 -56 38 -30Q38 -4 50 -4Q61 -4 62 -26'));x.strokeStyle='#ffc83d';x.lineWidth=19;x.stroke(new Path2D('M-36 76L0 -80L36 76M-23 30H23'));D.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{});gia=true;testa()}
+  if(D.app){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;c.getContext('2d').drawImage(im,0,0,256,256);try{D.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}catch{}};im.src=ICONA;gia=true;testa()}
   const st=await D.install.state();if(st!=='unavailable'){desk=st;if(st==='installed'){gia=true;testa()}if(cur===SELF)installa(SELF)}
 }catch{}})();
 function detail(a){
   if(a===ICONE)return icone();
-  if(a===SELF){$('det').innerHTML=`<p style="margin-top:14px"><button id="back">← Tutte le app</button></p><img src="ico/frapp.svg" alt="Icona di FrApp" width="112" height="112" style="display:block;margin-top:18px"><h1 style="margin-top:18px">Installa FrApp</h1><p style="margin-top:8px">Avrai l’icona sul telefono o sul computer, come un’app vera.</p><section class="ins" id="ins" style="border:0;padding-bottom:0"></section>${gia?'':'<div class="acts"><button class="btn" id="fatto">L’ho già installata</button></div>'}`;if($('fatto'))$('fatto').onclick=()=>{gia=true;try{localStorage.frappInstallata='1'}catch{}testa();home()};$('back').onclick=home;installa(a);return}
+  if(a===SELF){$('det').innerHTML=`<p style="margin-top:14px"><button id="back">← Tutte le app</button></p><img src="${ICONA}" alt="Icona di FrApp" width="112" height="112" style="display:block;margin-top:18px"><h1 style="margin-top:18px">Installa FrApp</h1><p style="margin-top:8px">Avrai l’icona sul telefono o sul computer, come un’app vera.</p><section class="ins" id="ins" style="border:0;padding-bottom:0"></section>${gia?'':'<div class="acts"><button class="btn" id="fatto">L’ho già installata</button></div>'}`;if($('fatto'))$('fatto').onclick=()=>{gia=true;try{localStorage.frappInstallata='1'}catch{}testa();home()};$('back').onclick=home;installa(a);return}
   const S=shots(a);
   $('det').innerHTML=`<p style="margin-top:14px"><button id="back">← Tutte le app</button></p><div class="top">${icon(a)}<div><h1>${a.n}</h1><p>${CAT[a.c]}</p><p><b>Versione: <span id="ver">${ver(a)}</span></b></p></div></div>
   ${NATIVO?`<div class="acts">${qui[a.id]?`<button class="btn go" data-avvia="${a.id}">Apri l’app installata</button>`:''}<button class="btn" id="scegli" style="font:inherit">${qui[a.id]?'Cambia app da aprire':'Ce l’ho installata: sceglila'}</button></div><div id="scelta"></div>`:''}${dove(a)?`<div class="acts"><a class="btn ${qui[a.id]?'':'go'}" ${apre(dove(a))}>${prog(a)?'Apri il progetto':'Riprendi la chat'}</a></div>`:ONLINE?'':'<p class="nota">Non ho trovato la chat di questa app.</p>'}
@@ -352,7 +355,7 @@ function route(){
 try{if(localStorage.frappInstallata)gia=true}catch{}
 if(NATIVO||matchMedia('(display-mode:standalone),(display-mode:window-controls-overlay),(display-mode:minimal-ui)').matches)gia=true;
 let MKV={};try{MKV=JSON.parse(localStorage.frappMk||'{}')||{};for(const a of APPS){const v=MKV.app?.[a.id];if(v)a.mk=v}}catch{MKV={}}
-if(ONLINE){chat=chatSalvate();const l=(r,h)=>document.head.append(Object.assign(document.createElement('link'),{rel:r,href:h}));l('manifest','manifest.webmanifest');l('icon','ico/frapp.svg');l('apple-touch-icon','icona-192.png')}
+if(ONLINE){chat=chatSalvate();const l=(r,h)=>document.head.append(Object.assign(document.createElement('link'),{rel:r,href:h}));l('manifest','manifest.webmanifest');l('icon',ICONA);l('apple-touch-icon','icona-192.png')}
 testa();
 list();route();$('agg').hidden=!NATIVO&&!ONLINE;
 if(CHIEDI||!nomi.length)setTimeout(cercaApp,CHIEDI?300:900);setTimeout(controlla,1500);
