@@ -73,7 +73,7 @@ footer{text-align:center;padding:22px;border-top:1px solid var(--line);color:var
 </style>
 <main id="det" class="w" hidden></main>
 <dialog id="dlg" aria-label="Screenshot"><button id="x">Chiudi</button><div id="big"></div></dialog>
-<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 32</span></footer>
+<footer><div id="pie"></div><div id="agg" hidden style="margin-bottom:14px"><button data-agg>Aggiorna</button><p id="aggmsg" role="status" style="margin-top:8px"></p></div><span id="mk">CxAdGeM_Fp · Mk 33</span></footer>
 <script>
 {
 const CAT=['Preghiera e lettura','Oratorio','Casa e conti','Costruire e misurare','Telefono e PC'];
@@ -265,6 +265,26 @@ const SELF={id:'installa',n:'FrApp',u:A+'CYvxT5daYwfrQPkHaDFKb4'},DOVE=['Android
 let posto=/iPhone|iPad/.test(navigator.userAgent)?1:/Android/.test(navigator.userAgent)?0:2,desk=null;
 // Nella versione pubblica le pagine private su Claude si offrono solo al proprietario
 const chiusa=a=>ONLINE&&!chat.installa&&a.id!=='preghi'&&a.b&&a.b.every(b=>b[1].startsWith(A));
+// Invia questa app: solo i collegamenti che si aprono a tutti
+const privata=u=>u.startsWith(A)&&!u.endsWith('92nWisd1KU6zGXJMqAdMny');
+function formati(a){
+  const L=[];for(const[t,u]of a.b||[]){if(privata(u))continue;
+    if(t==='Apri')L.push(['Sito',u,'Si apre da qui']);
+    else if(/APK/.test(t))L.push(['APK',u,/\.apk$/.test(u)?'Per installarla su Android':'Per installarla su Android (tocca il file che finisce con .apk)']);
+    else if(/EXE/i.test(t))L.push(['Exe',u,'Per installarla su Windows'])}
+  return L;
+}
+const testo=(a,f)=>`${a.n}: ${a.s}\n${f[2]}: ${f[1]}`;
+const sezInvia=a=>{const F=formati(a),soloMia=!F.length&&a.b&&a.b.some(b=>privata(b[1]))&&!ONLINE;
+  return F.length?`<section class="ins" id="inv"><h2>Invia questa app</h2><div class="acts">${F.map((f,i)=>`<a class="btn" data-inv="${i}" href="https://wa.me/?text=${encodeURIComponent(testo(a,f))}" target="_blank" rel="noopener">${f[0]==='Sito'?'Invia il sito':f[0]==='APK'?'Invia l’APK':'Invia l’exe'}</a>`).join('')}</div><p class="sm">${F.map((f,i)=>`<button data-cop="${i}" style="font:inherit;padding:8px 14px">Copia link ${f[0]}</button>`).join(' ')} <span id="invmsg" role="status"></span></p></section>`
+    :soloMia?`<section class="ins" id="inv"><h2>Invia questa app</h2><p style="margin-top:8px;max-width:62ch">Per ora si apre solo a te, perché la sua pagina su Claude è privata. Prima va condivisa da lì o messa su GitHub.</p></section>`:''};
+document.addEventListener('click',e=>{
+  const i=e.target.closest('[data-inv]'),c=e.target.closest('[data-cop]');if(!cur||!(i||c))return;
+  const f=formati(cur)[(i||c).dataset[i?'inv':'cop']],t=testo(cur,f);
+  if(c){navigator.clipboard?.writeText(f[1]).then(()=>{$('invmsg').textContent='Link copiato.'}).catch(()=>{$('invmsg').textContent=f[1]});return}
+  if(TEL&&TEL.condividi){e.preventDefault();TEL.condividi(t)}
+  else if(ONLINE&&navigator.share){e.preventDefault();navigator.share({title:cur.n,text:t}).catch(()=>{})}
+},true);
 function via(a){
   if(a===SELF)return ONLINE?{u:'https://paleletribu.github.io/FrApp/',t:'web'}:{u:a.u,t:'claude'};
   if(!a.b||chiusa(a))return null;const p=a.b.find(b=>b[0]==='Apri'),k=a.b.find(b=>/APK/.test(b[0]));
@@ -312,7 +332,7 @@ function detail(a){
   ${NATIVO?`<div class="acts">${qui[a.id]?`<button class="btn go" data-avvia="${a.id}">Apri l’app installata</button>`:''}<button class="btn" id="scegli" style="font:inherit">${qui[a.id]?'Cambia app da aprire':'Ce l’ho installata: sceglila'}</button></div><div id="scelta"></div>`:''}${dove(a)?`<div class="acts"><a class="btn ${qui[a.id]?'':'go'}" ${apre(dove(a))}>${prog(a)?'Apri il progetto':'Riprendi la chat'}</a></div>`:ONLINE?'':'<p class="nota">Non ho trovato la chat di questa app.</p>'}
   ${a.k&&ONLINE&&!chat.installa?`<div class="nota" id="ask"><h2>Serve l’autorizzazione</h2><p>Questa app contiene ${a.k}. Per scaricarla o usarla chiedi prima a Fra Paolo.</p>${RICHIESTE?modulo:`<p id="msg" class="msg">${msg(a)}</p><div class="acts"><button class="btn go" id="copy">Copia il messaggio</button></div>`}</div>`:a.b&&!chiusa(a)?`<div class="acts">${a.b.map((b,i)=>`<a class="btn ${i||dove(a)?'':'go'}" href="${b[1]}" target="_blank" rel="noopener">${NATIVO&&b[0]==='Apri'?'Apri nel browser':b[0]}</a>`).join('')}</div>`:a.k?`<p class="nota">Per gli altri è su autorizzazione: contiene ${a.k}.</p>`:'<p class="nota">Non è ancora online: il file si trova da Fra Paolo.</p>'}
   ${S.length?`<div class="shots">${S.map((s,i)=>`<button data-s="${i}" class="${a.id==='ruota'?'l':''}" aria-label="Ingrandisci lo screenshot ${i+1} di ${S.length}"><img src="img/${s}.webp" alt="Schermata ${i+1} di ${a.n}"></button>`).join('')}</div><p class="sm">Nomi, dati e cifre negli screenshot sono di esempio.</p>`:'<p class="nota">Screenshot non ancora disponibili.</p>'}
-  <div class="txt"><section><h2>Che cosa fa</h2><p>${a.d}</p></section><section><h2>Funzioni</h2><ul>${a.f.map(f=>`<li>${f}</li>`).join('')}</ul></section></div>${via(a)?'<section class="ins" id="ins"></section>':''}${dove(SELF)?'<section class="ins" id="eli"><button id="elimina" style="font:inherit;color:light-dark(#a80f24,#ff9aa5)">Elimina questa app</button></section>':''}`;
+  <div class="txt"><section><h2>Che cosa fa</h2><p>${a.d}</p></section><section><h2>Funzioni</h2><ul>${a.f.map(f=>`<li>${f}</li>`).join('')}</ul></section></div>${sezInvia(a)}${via(a)?'<section class="ins" id="ins"></section>':''}${dove(SELF)?'<section class="ins" id="eli"><button id="elimina" style="font:inherit;color:light-dark(#a80f24,#ff9aa5)">Elimina questa app</button></section>':''}`;
   installa(a);
   $('back').onclick=home;
   if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Copiato'}catch{getSelection().selectAllChildren($('msg'))}};
